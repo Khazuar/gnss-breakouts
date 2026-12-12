@@ -1,0 +1,60 @@
+name: Fabrication outputs
+
+# Builds the JLCPCB files (Gerber zip, BOM, CPL) for both variants.
+# - every push / pull request: available as workflow artifact (login required)
+# - tag r*: attached to a GitHub release (public download)
+
+on:
+  push:
+    branches: [main]
+    tags: ['r*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fab:
+    runs-on: ubuntu-latest
+    container:
+      image: kicad/kicad:7.0
+      options: --user root
+    steps:
+      # actions/checkout can't fetch from SHA-256 repositories (like this one) yet
+      - name: Checkout
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git config --global --add safe.directory "$PWD"
+          git init -q --object-format=sha256 .
+          git remote add origin "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}"
+          git fetch -q --depth 1 origin "$GITHUB_REF"
+          git checkout -q FETCH_HEAD
+          git log -1 --oneline
+
+      - name: Build fab outputs
+        run: python3 hardware/scripts/fab.py
+
+      - name: Name files after the revision
+        run: |
+          rev="${GITHUB_REF_NAME}"
+          case "$GITHUB_REF" in refs/tags/*) ;; *) rev="$(echo "$GITHUB_SHA" | cut -c1-7)";; esac
+          mkdir -p out
+          for f in fab/*/*; do
+            cp "$f" "out/$(basename "$f" | sed "s/^NEO_Breakout_/NEO_Breakout_${rev}_/")"
+          done
+          ls -l out
+          sha256sum out/*.csv
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: neo-breakout-fab
+          path: out/*
+
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: out/*
+          fail_on_unmatched_files: true

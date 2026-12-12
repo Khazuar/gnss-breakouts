@@ -1,0 +1,15 @@
+__pycache__/
+*.kicad_prl
+*-backups/
+fp-info-cache
+*.bak
+hardware/*.net
+hardware/*.dsn
+hardware/*.ses
+hardware/stitch.json
+hardware/NEO_Breakout_placed.*
+hardware/render/
+hardware/drc*.rpt
+
+# fab outputs are built by CI (see .github/workflows/fab.yml)
+fab/
