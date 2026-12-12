@@ -4,8 +4,9 @@ A drop-in replacement for the GY-NEO6MV2 GPS board, built around genuine u-blox 
 
 **Status: r0.1 – 2 boards built and working with a NEO-F10N.** See [Known issues](#known-issues) and the [r0.2 issues](../../issues?q=label%3Ar0.2) before ordering.
 
-| Top | Bottom |
+| Built r0.1 (NEO-F10N, patch antenna) | Back with CR2032 holder |
 | --- | --- |
+| ![Built board, top](docs/images/photo-front.jpg) | ![Built board, back](docs/images/photo-back.jpg) |
 | ![Top](docs/images/board-front.png) | ![Bottom](docs/images/board-back.png) |
 
 ## Features
