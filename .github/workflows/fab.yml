@@ -34,15 +34,17 @@ jobs:
           git log -1 --oneline
 
       - name: Build fab outputs
-        run: python3 hardware/scripts/fab.py
+        run: |
+          python3 hardware/scripts/fab.py
+          python3 hardware-max/scripts/fab.py
 
       - name: Name files after the revision
         run: |
           rev="${GITHUB_REF_NAME}"
           case "$GITHUB_REF" in refs/tags/*) ;; *) rev="$(echo "$GITHUB_SHA" | cut -c1-7)";; esac
           mkdir -p out
-          for f in fab/*/*; do
-            cp "$f" "out/$(basename "$f" | sed "s/^NEO_Breakout_/NEO_Breakout_${rev}_/")"
+          for f in fab/*/* fab-max/*/*; do
+            cp "$f" "out/$(basename "$f" | sed -E "s/^(NEO|MAX)_Breakout_/\\1_Breakout_${rev}_/")"
           done
           ls -l out
           sha256sum out/*.csv

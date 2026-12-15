@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "MAX_Breakout")(type "KiCad")(uri "${KIPRJMOD}/MAX_Breakout.pretty")(options "")(descr "NEO hand-solder footprint"))
+)

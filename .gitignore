@@ -13,3 +13,14 @@ hardware/drc*.rpt
 
 # fab outputs are built by CI (see .github/workflows/fab.yml)
 fab/
+
+# MAX Breakout (hardware-max)
+hardware-max/*.net
+hardware-max/*.dsn
+hardware-max/*.ses
+hardware-max/stitch.json
+hardware-max/MAX_Breakout_placed.*
+hardware-max/render/
+hardware-max/drc*.rpt
+hardware-max/logs/
+fab-max/
