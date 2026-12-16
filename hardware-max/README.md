@@ -80,7 +80,7 @@ Built by `scripts/fab.py` into `../fab-max/` (two variants, as for r0.1):
 | `standard` | passives, LED, LDOs, diodes, U.FL, L1 | MAX module, pin headers, coin-cell holder |
 | `with-module` | as standard + MAX-M10S (U1) | pin headers, coin-cell holder |
 
-L1 (C162553) and the MAX-M10S (C4153167) are Extended parts; everything else is Basic.
+Extended parts: U.FL J4 (C88374), L1 (C162553) and, in `with-module`, the MAX-M10S (C4153167). Everything else is Basic.
 
 ## Rebuilding
 
