@@ -15,7 +15,7 @@ LOCAL = os.path.join(os.path.dirname(HERE), 'MAX_Breakout.pretty')
 OX, OY = 100.0, 100.0          # board origin offset in KiCad coordinates
 W, H = 25.7, 31.0              # width and header like GY-NEO6MV2, 5 mm shorter
 CX, CY = 12.85, 16.2           # coin cell centre (back)
-UX, UY = 20.3, 15.5           # GNSS module centre (front, at the right edge)
+UX, UY = 18.1, 15.5           # GNSS module centre (front); module body 2.5 mm from the right board edge
 
 def P(x, y):
     return VECTOR2I(MM(OX + x), MM(OY + y))
@@ -44,10 +44,10 @@ PLACE = {
     'J1': (9.04, 2.54, 90),
     'U1': (UX, UY, 270),
     # main supply, top left
-    'C7': (5.7, 4.7, 180), 'U2': (5.6, 7.4, 90), 'C1': (9.3, 11.15, 0), 'C2': (13.0, 9.9, 180),
+    'C7': (5.7, 4.7, 180), 'U2': (5.6, 7.4, 90), 'C1': (8.5, 11.15, 0), 'C2': (11.3, 9.43, 180),
     # fix LED + RX resistor, between header and module
-    'JP2': (9.04, 6.5, 270), 'R4': (12.0, 6.6, 0), 'D3': (15.5, 6.6, 180), 'Q1': (19.8, 6.6, 180),
-    'R1': (UX + 2.2, 6.7, 270),
+    'JP2': (8.9, 6.5, 270), 'R4': (11.65, 6.6, 0), 'D3': (14.62, 6.6, 180), 'Q1': (18.03, 6.6, 180),
+    'R1': (20.69, 6.7, 270),
     # V_BCKP diode OR, left column
     'D1': (4.4, 12.1, 180), 'C3': (4.235, 14.55, 0), 'D2': (4.4, 17.05, 180),
     # supercap charge
@@ -55,12 +55,12 @@ PLACE = {
     # battery / supercap OR + backup LDO, centre column (above J2/J3)
     'C5': (10.175, 13.05, 0), 'U3': (10.35, 15.72, 270), 'C4': (11.125, 18.39, 0), 'D4': (10.35, 21.08, 90),
     # antenna, directly below RF_IN / VCC_RF
-    'J4': (UX - 3.3, 25.25, 270), 'L1': (UX - 2.51, 22.5, 180),
-    'C6': (20.3, 24.6, 270), 'R5': (22.6, 24.86, 180), 'JP1': (22.75, 22.87, 0),
+    'J4': (UX - 3.3, 24.9, 270), 'L1': (UX - 2.51, 22.15, 180),
+    'C6': (UX, 24.6, 270), 'R5': (UX + 2.3, 24.86, 180), 'JP1': (UX + 2.45, 22.87, 0),
     # THT, bottom row (outside the coin-cell insertion path)
     'J3': (6.5, 29.6, 270), 'J2': (10.1, 29.6, 90),
     # test pads: RESET on the front next to pin 9, the others on the back beside the cell
-    'TP2': (13.2, 11.9, 0),
+    'TP2': (11.7, 11.25, 0),
     'BT1': (CX, CY, 270),
     'TP1': (24.4, 24.3, 0), 'TP4': (1.6, 6.6, 0), 'TP5': (24.35, 9.5, 0),
 }
@@ -187,10 +187,10 @@ def build():
         b.Add(t)
 
 
-    text('VIN', 9.04, 4.6); text('RX', 11.58, 4.6); text('TX', 14.12, 4.6); text('GND', 16.66, 4.6)
-    text('LED', 15.5, 7.95)
-    text('ANT', 25.0, 23.8, rot=90)
-    text('RST', 13.2, 13.65)
+    text('VIN', 9.04, 4.47); text('RX', 11.58, 4.47); text('TX', 14.12, 4.47); text('GND', 16.66, 4.47)
+    text('LED', 14.62, 7.95)
+    text('ANT', 23.5, 22.9, rot=90)
+    text('RST', 12.2, 13.3, rot=90)
     text('SCAP', 3.6, 27.6); text('+', 6.5, 27.6)
     text('+', 10.1, 27.6); text('BAT', 12.5, 27.6)
     B = pcbnew.B_SilkS
@@ -235,7 +235,7 @@ def preroute(b, n):
     # RF: U1 pad 11 straight down into the U.FL centre pin. L1 sits at a right angle to the line, its pad on the line.
     x11, y11 = p('U1', '11')
     t('RF_IN', (x11, y11 + 0.4), (x11, p('J4', '1')[1]), w=0.8)
-    for x, y in [(x11 - 1.45, 22.2), (x11 - 1.45, 23.6), (x11 + 1.3, 23.7), (x11 + 1.6, 27.3)]:  # GND fence
+    for x, y in [(x11 - 1.45, 21.85), (x11 - 1.45, 23.25), (x11 + 1.3, 23.35)]:  # GND fence
         via(b, n['GND'], x, y)
     # antenna supply: VCC_RF -> JP1 -> R5 -> C6/L1
     x, y = p('U1', '14'); xj, yj = p('JP1', '1')
@@ -246,9 +246,9 @@ def preroute(b, n):
     # RX/TX: leave the header pads straight down, no copper between the solder joints
     xh, yh = p('J1', '2'); xr, yr = p('R1', '1')
     t('RX_IN', (xh, yh), (xh, 4.75), (xr - (yr - 4.75), 4.75), (xr, yr))
-    t('RXD_M', p('R1', '2'), p('U1', '3'))
+    xr, yr = p('R1', '2'); x3, y3 = p('U1', '3'); t('RXD_M', (xr, yr), (xr, 8.6), (x3, 8.6 + abs(xr - x3)), (x3, y3))
     xh, yh = p('J1', '3'); x2, y2 = p('U1', '2')
-    t('TXD', (xh, yh), (xh, 4.15), (x2 - 1.5, 4.15), (x2, 5.65), (x2, y2))
+    t('TXD', (xh, yh), (xh, 4.15), (x2 - 0.9, 4.15), (x2 + 0.2, 5.25), (x2 + 0.2, y2))
     # fix LED
     xq, yq = p('Q1', '1'); x4, y4 = p('U1', '4')
     t('TIMEPULSE', (xq, yq), (x4, yq + (x4 - xq)), (x4, y4))
@@ -256,7 +256,7 @@ def preroute(b, n):
     t('LED_PWR', (p('JP2', '2')[0], 6.85), (p('R4', '1')[0], 6.85))
     # VIN: header -> JP2, C7, U2, and down the left edge to D5
     x, y = p('J1', '1'); xc, yc = p('C7', '1'); xu, yu = p('U2', '3'); xd, yd = p('D5', '1')
-    t('VIN', (x, y), p('JP2', '1')); t('VIN', (x, yc), (xc, yc), (xu, yc + (xc - xu)), (xu, yu))
+    t('VIN', (x, y), (x, p('JP2', '1')[1])); t('VIN', (x, yc), (xc, yc), (xu, yc + (xc - xu)), (xu, yu))
     t('VIN', (xu, 5.75), (xd + 0.7, 5.75), (xd, 6.45), (xd, yd), p('D5', '2'))
     # 3V3: straight from U2 to V_IO/VCC, branches down to C2 and to C1/D1
     x2, y2 = p('U2', '2'); x7, y7 = p('U1', '7'); x8, y8 = p('U1', '8')
@@ -269,10 +269,10 @@ def preroute(b, n):
     t('VB', (7.1, 6.6), p('TP4', '1'), layer=pcbnew.B_Cu); via(b, n['VB'], xd, 6.6)
     t('VB', (xd, 6.6), (xd, yd), p('C3', '1'), p('D2', '3'))
     # RESET / SAFEBOOT test pads
-    x, y = p('U1', '9'); xt, yt = p('TP2', '1'); t('RESET', (x, 10.6), (xt + (yt - 10.6), 10.6), (xt, yt))
+    x, y = p('U1', '9'); xt, yt = p('TP2', '1'); t('RESET', (x, 10.75), (xt + (yt - 10.75), 10.75), (xt, yt))
     x, y = p('U1', '18'); xt, yt = p('TP1', '1')
-    t('SAFEBOOT', (x, y), (x, 22.7)); via(b, n['SAFEBOOT'], x, 22.7)
-    t('SAFEBOOT', (x, 22.7), (x, yt - (x - xt)), (xt, yt), layer=pcbnew.B_Cu)
+    yv = yt - abs(xt - x)
+    t('SAFEBOOT', (x, y), (x, yv)); via(b, n['SAFEBOOT'], x, yv); t('SAFEBOOT', (x, yv), (xt, yt), layer=pcbnew.B_Cu)
     # backup supply
     t('VB_LDO', p('D1', '1'), p('C5', '1'), p('U3', '2'))
     t('VBIN2', p('U3', '3'), p('D4', '3'))

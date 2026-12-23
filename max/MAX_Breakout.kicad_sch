@@ -6395,7 +6395,7 @@
         (justify left)
       )
     )
-    (property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
+    (property "Footprint" "TestPoint:TestPoint_Pad_D1.0mm"
       (at 233.68 125.73 0)
       (effects
         (font

@@ -21,7 +21,8 @@ position as the GY-NEO6MV2 / NEO Breakout r0.1.
 | Remove CR1220 holder | Removed. |
 | Rotate CR2032 holder 180° | Done (Keystone 3034 footprint with a 10 mm centre pad). **No through-hole joints anywhere near the cell**: both sides of the holder are free, the THT parts are only in the top header row and the bottom row. No tracks and no signal vias under the cell (only tented GND vias; the underside of the cell is GND). |
 | Antenna supply on/off | L1 (47 nH) and R5 are always assembled. **JP1 "ANT"** (bridged by default) switches VCC_RF to the antenna: leave it for active antennas and the usual DC-open passive patches, cut it for passive antennas with a DC short. JP1 is in the DC supply path (behind R5/C6/L1), not in the RF path. |
-| RF path | RF_IN → U.FL is a straight 0.8 mm line, 4 mm long pad to pad. L1 sits at a right angle with its pad on the line (no stub), GND vias on both sides. |
+| RF path | RF_IN → U.FL is a straight 0.8 mm line, 3.6 mm from pad to pad. L1 sits at a right angle with its pad on the line (no stub), GND vias on both sides. |
+| Module position | Module body 2.5 mm from the board edge, so depanelling forces don't reach its solder joints (JLC's assembly terms also ask for 2.5 mm). |
 | Board length | 31 mm instead of 36 mm (width unchanged at 25.7 mm). Limited by the coin-cell holder (23.2 mm) between the two pin rows. The lower mounting hole moves with the edge: centres at (2.5, 2.5) and (23.2, 28.5) mm from the top left corner. |
 | Fix LED | Unchanged circuit (2N7002, TIMEPULSE is shared with SAFEBOOT_N), now fed from VIN through JP2 "LED". |
 

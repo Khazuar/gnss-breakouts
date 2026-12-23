@@ -88,7 +88,7 @@ COMPONENTS = [
     # --- test pads (bottom, SMD: nothing in the way of the coin cell) ---
     dict(ref='TP1', sym='Connector:TestPoint', value='SAFEBOOT', fp='TestPoint:TestPoint_Pad_D1.5mm', lcsc='', jlc=False, side='B',
          pins={'1': 'SAFEBOOT'}, note=''),
-    dict(ref='TP2', sym='Connector:TestPoint', value='RESET', fp='TestPoint:TestPoint_Pad_D1.5mm', lcsc='', jlc=False, side='F',
+    dict(ref='TP2', sym='Connector:TestPoint', value='RESET', fp='TestPoint:TestPoint_Pad_D1.0mm', lcsc='', jlc=False, side='F',
          pins={'1': 'RESET'}, note='Short to GND = reset'),
     dict(ref='TP4', sym='Connector:TestPoint', value='VB', fp='TestPoint:TestPoint_Pad_D1.5mm', lcsc='', jlc=False, side='B',
          pins={'1': 'VB'}, note='Measure backup voltage'),

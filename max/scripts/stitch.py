@@ -24,7 +24,7 @@ def dseg(px,py,ax,ay,bx,by):
     t=0 if L==0 else max(0,min(1,((px-ax)*dx+(py-ay)*dy)/L))
     return math.hypot(px-(ax+t*dx),py-(ay+t*dy))
 R=0.3; CL=0.3
-keep_out=[(15.2,10.8,25.1,20.3),(15.3,24.3,18.8,27.4),(0.4,0.4,4.6,4.6),(21.1,26.4,25.3,30.6)]  # module keepout on F.Cu, M2 screws
+keep_out=[(13.0,10.8,22.9,20.3),(13.1,23.9,16.6,27.0),(0.4,0.4,4.6,4.6),(21.1,26.4,25.3,30.6)]  # module keepout on F.Cu, M2 screws
 W,H=25.7,31.0
 cands=[]
 y=1.0
