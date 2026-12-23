@@ -21,8 +21,8 @@ def bottom_gnd_at(p):
     return False
 items=[t for t in b.GetTracks()]+[p for f in b.GetFootprints() for p in f.Pads()]
 def ok(p):
-    if (pcbnew.VECTOR2I(MM(112.85),MM(118.5))-p).EuclideanNorm()<MM(10.8): return False
-    for cx,cy in ((2.5,2.5),(23.2,33.5)):
+    if (pcbnew.VECTOR2I(MM(112.85),MM(116.2))-p).EuclideanNorm()<MM(5.6): return False
+    for cx,cy in ((2.5,2.5),(23.2,28.5)):
         if (pcbnew.VECTOR2I(MM(100+cx),MM(100+cy))-p).EuclideanNorm()<MM(2.5): return False
     v=pcbnew.PCB_VIA(b); v.SetPosition(p); v.SetWidth(MM(0.6)); v.SetDrill(MM(0.3)); v.SetNet(gnd)
     for L in (pcbnew.F_Cu,pcbnew.B_Cu):

@@ -13,7 +13,9 @@ FPDIR = '/usr/share/kicad/footprints'
 HERE = os.path.dirname(os.path.abspath(__file__))
 LOCAL = os.path.join(os.path.dirname(HERE), 'MAX_Breakout.pretty')
 OX, OY = 100.0, 100.0          # board origin offset in KiCad coordinates
-W, H = 25.7, 36.0              # board size like GY-NEO6MV2
+W, H = 25.7, 31.0              # width and header like GY-NEO6MV2, 5 mm shorter
+CX, CY = 12.85, 16.2           # coin cell centre (back)
+UX, UY = 20.3, 15.5           # GNSS module centre (front, at the right edge)
 
 def P(x, y):
     return VECTOR2I(MM(OX + x), MM(OY + y))
@@ -49,26 +51,27 @@ def load_fp(fpid):
 # (x, y, rotation_deg) in board-local mm; side from design.py
 PLACE = {
     'J1': (9.04, 2.54, 90),
-    'U1': (12.85, 17.5, 270),
+    'U1': (UX, UY, 270),
     # main supply, top left
-    'C7': (5.6, 4.6, 0), 'U2': (6.2, 7.1, 0), 'C1': (3.2, 7.1, 90), 'C2': (9.0, 9.6, 180),
-    'R1': (13.2, 6.3, 0),
-    # fix LED, top right
-    'Q1': (19.6, 8.2, 0), 'D3': (22.6, 8.6, 270), 'R4': (22.6, 11.9, 90), 'JP2': (19.8, 11.8, 0),
+    'C7': (5.7, 4.7, 180), 'U2': (5.6, 7.4, 90), 'C1': (9.3, 10.2, 0), 'C2': (13.0, 9.9, 180),
+    # fix LED + RX resistor, between header and module
+    'JP2': (8.9, 6.5, 270), 'R4': (11.8, 6.6, 0), 'D3': (14.9, 6.6, 180), 'Q1': (18.6, 6.6, 180),
+    'R1': (22.35, 6.7, 270),
     # V_BCKP diode OR, left column
-    'D1': (3.4, 14.8, 90), 'C3': (3.4, 18.0, 180), 'D2': (3.4, 20.8, 90),
-    # supercap charge, right column
-    'D5': (20.9, 15.4, 270), 'R2': (20.9, 19.1, 270),
-    # battery / supercap OR + backup LDO, bottom right (next to J2/J3)
-    'C5': (19.85, 23.15, 90), 'D4': (17.3, 30.25, 0), 'U3': (20.8, 26.6, 270), 'C4': (23.6, 27.0, 90),
-    # antenna, bottom left
-    'J4': (5.05, 30.2, 270),
-    'L1': (8.84, 25.9, 180), 'R5': (12.05, 28.35, 180), 'C6': (9.63, 28.15, 270), 'JP1': (12.85, 25.9, 270),
+    'D1': (4.2, 12.1, 180), 'C3': (4.2, 14.55, 0), 'D2': (4.2, 17.05, 180),
+    # supercap charge
+    'D5': (3.25, 20.6, 0), 'R2': (6.92, 21.0, 0),
+    # battery / supercap OR + backup LDO, centre column (above J2/J3)
+    'C5': (10.35, 14.9, 0), 'U3': (10.35, 17.8, 270), 'C4': (12.95, 20.5, 0), 'D4': (10.35, 23.2, 90),
+    # antenna, directly below RF_IN / VCC_RF
+    'J4': (UX - 3.3, 25.75, 270), 'L1': (UX - 2.51, 23.0, 180),
+    'C6': (20.3, 25.1, 270), 'R5': (22.6, 25.36, 180), 'JP1': (22.75, 23.37, 0),
     # THT, bottom row (outside the coin-cell insertion path)
-    'J2': (7.9, 34.3, 90), 'J3': (14.2, 34.3, 90),
-    # back side
-    'BT1': (12.85, 18.5, 270),
-    'TP1': (24.4, 30.0, 0), 'TP2': (1.3, 11.6, 0), 'TP4': (1.3, 24.0, 0), 'TP5': (5.0, 34.6, 0),
+    'J3': (6.5, 29.6, 270), 'J2': (10.1, 29.6, 90),
+    # test pads: RESET on the front next to pin 9, the others on the back beside the cell
+    'TP2': (13.2, 12.4, 0),
+    'BT1': (CX, CY, 270),
+    'TP1': (24.4, 24.3, 0), 'TP4': (1.6, 8.3, 0), 'TP5': (24.35, 9.5, 0),
 }
 FP_OVERRIDE = {}
 
@@ -121,6 +124,12 @@ def build():
         fp.Reference().SetTextSize(VECTOR2I(MM(0.8), MM(0.8)))
         fp.Reference().SetTextThickness(MM(0.12))
         fp.Value().SetVisible(False)
+        if c['ref'] == 'J3':  # no room for the header silk at the board edge; the label is enough
+            for g_ in list(fp.GraphicalItems()):
+                if g_.GetLayer() == pcbnew.F_SilkS:
+                    fp.Remove(g_)
+        if c['ref'] == 'U1':
+            fp.Reference().SetPosition(P(14.5, 17.5))
 
     # outline with 1 mm corner radius
     r = 1.0
@@ -136,10 +145,10 @@ def build():
     arc(None, (r, H), (k, H - k), (0, H - r)); arc(None, (0, r), (k, k), (r, 0))
 
     for pad in b.FindFootprintByReference('BT1').Pads():
-        if pad.GetNumber() == '1' and pcbnew.ToMM(pad.GetPosition().y) - OY < 18.5:
+        if pad.GetNumber() == '1' and pcbnew.ToMM(pad.GetPosition().y) - OY < CY:
             pad.SetNetCode(0)
     # JLC tooling holes: 1.152 mm NPTH, 0.148 mm solder mask expansion, opposite corners
-    for i, (x, y) in enumerate([(23.6, 1.2), (2.1, 34.8)]):
+    for i, (x, y) in enumerate([(23.6, 1.2), (2.1, 25.6)]):
         th = pcbnew.FOOTPRINT(b); th.SetReference(f'TH{i+1}'); th.SetValue('JLC tooling hole')
         th.Reference().SetVisible(False); th.Value().SetVisible(False)
         pad = pcbnew.PAD(th); pad.SetAttribute(pcbnew.PAD_ATTRIB_NPTH); pad.SetShape(pcbnew.PAD_SHAPE_CIRCLE)
@@ -151,7 +160,7 @@ def build():
         th.SetAttributes(th.GetAttributes() | pcbnew.FP_EXCLUDE_FROM_POS_FILES | pcbnew.FP_EXCLUDE_FROM_BOM)
     # M2 mounting holes in the two free corners (NPTH 2.2 mm), no tracks/vias under the screw head
     import math
-    for i, (x, y) in enumerate([(2.5, 2.5), (23.2, 33.5)]):
+    for i, (x, y) in enumerate([(2.5, 2.5), (23.2, H - 2.5)]):
         mh = pcbnew.FOOTPRINT(b); mh.SetReference(f'MH{i+1}'); mh.SetValue('M2')
         mh.Reference().SetVisible(False); mh.Value().SetVisible(False)
         pad = pcbnew.PAD(mh); pad.SetAttribute(pcbnew.PAD_ATTRIB_NPTH); pad.SetShape(pcbnew.PAD_SHAPE_CIRCLE)
@@ -174,7 +183,7 @@ def build():
     ko.SetDoNotAllowTracks(True); ko.SetDoNotAllowVias(True); ko.SetDoNotAllowCopperPour(False)
     ko.SetDoNotAllowPads(False); ko.SetDoNotAllowFootprints(False)
     o = ko.Outline(); o.NewOutline()
-    for x, y in [(7.9, 12.8), (17.8, 12.8), (17.8, 22.2), (7.9, 22.2)]:
+    for x, y in [(UX - 4.95, UY - 4.7), (UX + 4.95, UY - 4.7), (UX + 4.95, UY + 4.7), (UX - 4.95, UY + 4.7)]:
         o.Append(MM(OX + x), MM(OY + y))
     b.Add(ko)
     # texts
@@ -188,24 +197,25 @@ def build():
 
 
     text('VIN', 9.04, 4.6); text('RX', 11.58, 4.6); text('TX', 14.12, 4.6); text('GND', 16.66, 4.6)
-    text('LED', 24.6, 10.4, rot=90)
-    text('ANT', 14.6, 25.9, rot=90)
-    text('+', 7.9, 32.35); text('BAT', 9.9, 32.35)
-    text('+', 14.2, 32.35); text('SCAP', 19.6, 32.35)
+    text('LED', 14.9, 8.1)
+    text('ANT', 25.0, 23.8, rot=90)
+    text('RST', 13.2, 14.2)
+    text('SCAP', 3.6, 27.6); text('+', 6.5, 27.6)
+    text('+', 10.1, 27.6); text('BAT', 12.5, 27.6)
     B = pcbnew.B_SilkS
-    text('SB', 24.4, 31.6, B, mirror=True); text('RST', 1.3, 10.1, B, mirror=True)
-    text('VB', 1.3, 25.5, B, mirror=True); text('GND', 5.0, 33.1, B, mirror=True)
-    text('MAX Breakout r0.2', 12.85, 5.2, B, mirror=True)
-    text('CR2032', 12.85, 31.4, B, mirror=True)
+    text('SB', 24.4, 25.9, B, mirror=True)
+    text('VB', 1.6, 6.7, B, mirror=True); text('GND', 24.3, 11.1, B, mirror=True)
+    text('MAX r0.2', 21.3, 3.9, B, mirror=True)
+    text('CR2032', 18.6, 28.4, B, mirror=True)
     # no tracks/vias under the coin cell on the back (only its own pads)
     import math
-    kc = pcbnew.ZONE(b); kc.SetIsRuleArea(True); kc.SetLayer(pcbnew.B_Cu)
+    kc = pcbnew.ZONE(b); kc.SetZoneName('COIN_CELL'); kc.SetIsRuleArea(True); kc.SetLayer(pcbnew.B_Cu)
     kc.SetDoNotAllowTracks(True); kc.SetDoNotAllowVias(True); kc.SetDoNotAllowCopperPour(False)
     kc.SetDoNotAllowPads(False); kc.SetDoNotAllowFootprints(False)
     ol = kc.Outline(); ol.NewOutline()
     for k in range(36):
         a_ = 2 * math.pi * k / 36
-        ol.Append(MM(OX + 12.85 + 10.4 * math.cos(a_)), MM(OY + 18.5 + 10.4 * math.sin(a_)))
+        ol.Append(MM(OX + CX + 10.4 * math.cos(a_)), MM(OY + CY + 10.4 * math.sin(a_)))
     b.Add(kc)
     return b, netobj
 
@@ -227,34 +237,24 @@ def pad_xy(b, ref, num):
     raise KeyError(ref + num)
 
 def preroute(b, n):
-    # RF: U1 pad 11 (bottom edge) straight down, then 45 deg to the U.FL centre pin
-    x11, y11 = pad_xy(b, 'U1', '11')
-    xj, yj = pad_xy(b, 'J4', '1')
-    yk = 24.4
-    track(b, n['RF_IN'], [(x11, y11), (x11, yk), (xj, yk + (x11 - xj)), (xj, yj)], width=0.5)
-    # bias inductor tap onto the RF line
-    xl, yl = pad_xy(b, 'L1', '2')
-    track(b, n['RF_IN'], [(xl, yl), (x11 - (yl - yk), yl)], width=0.3)
-    g = n['GND']
-    # main LDO corner: GND of U2/C1/C7 to one via at the left edge
-    xu, yu = pad_xy(b, 'U2', '1'); xc1, yc1 = pad_xy(b, 'C1', '2'); xc7, yc7 = pad_xy(b, 'C7', '2')
-    track(b, g, [(xc7, yc7), (xc7, yc7 + 0.8), (xu + 0.65, yu), (xu, yu), (xc1, yc1), (1.7, yc1)], 0.4); via(b, g, 1.7, yc1)
-    # C2 (100 nF, next to VCC/V_IO): GND via outside the coin-cell area
-    xc, yc = pad_xy(b, 'C2', '2'); track(b, g, [(xc, yc), (xc - 0.02, 8.4)], 0.4); via(b, g, xc - 0.02, 8.4)
-    # V_BCKP: escape from pad 6 between C2 and the RX/TIMEPULSE lines to a via left of the coin-cell tab
+    # RF: U1 pad 11 straight down into the U.FL centre pin. L1 sits at a right angle to the line, its pad on the line.
+    x11, y11 = pad_xy(b, 'U1', '11'); xj, yj = pad_xy(b, 'J4', '1')
+    track(b, n['RF_IN'], [(x11, y11 + 0.8), (x11, yj)], width=0.8)
+    # RX/TX: leave the header pads straight down, no copper between the solder joints
+    xh, yh = pad_xy(b, 'J1', '2'); xr, yr = pad_xy(b, 'R1', '1')
+    track(b, n['RX_IN'], [(xh, yh), (xh, 4.75), (xr - (yr - 4.75), 4.75), (xr, yr)])
+    xh, yh = pad_xy(b, 'J1', '3'); x2, y2 = pad_xy(b, 'U1', '2')
+    track(b, n['TXD'], [(xh, yh), (xh, 4.15), (x2 - 1.5, 4.15), (x2, 5.65), (x2, y2)])
+    # V_BCKP: between the LED row and the 3V3 line to a via outside the coin-cell area
     x6, y6 = pad_xy(b, 'U1', '6')
-    track(b, n['VB'], [(x6, y6), (x6, 9.4), (10.35, 8.0), (9.5, 8.0)], 0.3); via(b, n['VB'], 9.5, 8.0)
-    # RESET: leave pad 9 sideways (under the 3V3 feed) to a via outside the coin-cell area
-    x9, y9 = pad_xy(b, 'U1', '9')
-    track(b, n['RESET'], [(x9, 11.6), (3.2, 11.6)], 0.25); via(b, n['RESET'], 3.2, 11.6)
-    # 3V3 -> D1 (V_BCKP OR) along the left edge
-    xa, ya = pad_xy(b, 'C1', '1'); xd, yd = pad_xy(b, 'D1', '1')
-    track(b, n['3V3'], [(xa, ya), (1.9, ya + (xa - 1.9)), (1.9, yd), (xd, yd)], 0.3)
-    # backup LDO GND
-    xu, yu = pad_xy(b, 'U3', '1'); via(b, g, 22.75, 24.9); track(b, g, [(xu, yu), (22.75, 24.9)], 0.4)
-    xc, yc = pad_xy(b, 'C4', '2'); track(b, g, [(xc, yc), (22.75, 24.9)], 0.4)
-    xc, yc = pad_xy(b, 'C5', '2'); track(b, g, [(xc, yc), (22.75, 24.9)], 0.4)
-    xc, yc = pad_xy(b, 'C3', '2'); track(b, g, [(xc, yc), (1.2, yc)], 0.4); via(b, g, 1.2, yc)
+    track(b, n['VB'], [(x6, y6), (x6, 8.9), (x6 - 0.8, 8.1), (8.2, 8.1), (7.1, 7.0), (7.1, 6.6)]); via(b, n['VB'], 7.1, 6.6)
+    # 3V3: C2 -> V_IO/VCC, above the RESET pad
+    x7, y7 = pad_xy(b, 'U1', '7'); x8, y8 = pad_xy(b, 'U1', '8'); xc, yc = pad_xy(b, 'C2', '1')
+    track(b, n['3V3'], [(x7, y7), (x7, 9.0), (x7 - 0.4, 8.6), (xc + 1.3, 8.6), (xc, yc)]); track(b, n['3V3'], [(x8, y8), (x8, 8.6)])
+    # GND fence around the RF line and the U.FL
+    g = n['GND']
+    for x, y in [(x11 - 1.45, 22.9), (x11 - 1.45, 24.2), (x11 + 1.3, 24.2), (x11 + 1.6, 27.8)]:
+        via(b, g, x, y)
 
 def add_zone(b, net, layer, clearance=0.25):
     z = pcbnew.ZONE(b)
@@ -324,6 +324,12 @@ def finish(stitch=()):
     gnd = b.FindNet('GND')
     for (x, y) in stitch:
         via(b, gnd, x, y, locked=False)
+    for z in b.Zones():
+        if z.GetZoneName() == 'COIN_CELL':
+            z.SetDoNotAllowVias(False)
+            bad = [v for v in b.GetTracks() if v.Type() == pcbnew.PCB_VIA_T and v.GetNetname() != 'GND'
+                   and (v.GetPosition() - P(CX, CY)).EuclideanNorm() < MM(10.4)]
+            assert not bad, 'non-GND via under the coin cell'
     add_zone(b, gnd, pcbnew.F_Cu)
     add_zone(b, gnd, pcbnew.B_Cu)
     pcbnew.ZONE_FILLER(b).Fill(b.Zones())

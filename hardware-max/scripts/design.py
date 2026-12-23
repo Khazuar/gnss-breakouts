@@ -58,13 +58,13 @@ COMPONENTS = [
          pins={'1': 'VB_LDO', '2': 'GND'}, note=''),
     # --- V_BCKP diode OR ---
     dict(ref='D1', sym='Diode:BAV70', value='BAV70', fp='Package_TO_SOT_SMD:SOT-23', lcsc='C68978', jlc=True, side='F',
-         pins={'1': '3V3', '2': 'VB_LDO', '3': 'VB'}, note='OR: 3V3 / backup LDO -> V_BCKP'),
+         pins={'1': 'VB_LDO', '2': '3V3', '3': 'VB'}, note='OR: 3V3 / backup LDO -> V_BCKP'),
     dict(ref='D2', sym='Diode:BAV70', value='BAV70', fp='Package_TO_SOT_SMD:SOT-23', lcsc='C68978', jlc=True, side='F',
          pins={'1': 'VCOIN', '2': 'VCOIN', '3': 'VB'}, note='Coin cell -> V_BCKP (both halves in parallel)'),
     dict(ref='C3', sym='Device:C', value='1u', fp='Capacitor_SMD:C_0603_1608Metric', lcsc='C15849', jlc=True, side='F',
          pins={'1': 'VB', '2': 'GND'}, note='V_BCKP buffer'),
     dict(ref='BT1', sym='Device:Battery_Cell', value='CR2032 (optional)', fp='MAX_Breakout:CR2032_Keystone3034_SmallCenter',
-         lcsc='', jlc=False, side='B', pins={'1': 'VCOIN', '2': 'GND'}, note='DNP, bottom, hand solder. Opening towards the right edge.'),
+         lcsc='', jlc=False, side='B', pins={'1': 'VCOIN', '2': 'GND'}, note='DNP, bottom, hand solder. Opening at the left edge seen from the front (right edge seen from the back).'),
     # --- antenna ---
     dict(ref='J4', sym='Connector:Conn_Coaxial', value='U.FL', fp='Connector_Coaxial:U.FL_Hirose_U.FL-R-SMT-1_Vertical',
          lcsc='C88374', jlc=True, side='F', pins={'1': 'RF_IN', '2': 'GND'}, note=''),
@@ -89,7 +89,7 @@ COMPONENTS = [
     # --- test pads (bottom, SMD: nothing in the way of the coin cell) ---
     dict(ref='TP1', sym='Connector:TestPoint', value='SAFEBOOT', fp='TestPoint:TestPoint_Pad_D1.5mm', lcsc='', jlc=False, side='B',
          pins={'1': 'SAFEBOOT'}, note=''),
-    dict(ref='TP2', sym='Connector:TestPoint', value='RESET', fp='TestPoint:TestPoint_Pad_D1.5mm', lcsc='', jlc=False, side='B',
+    dict(ref='TP2', sym='Connector:TestPoint', value='RESET', fp='TestPoint:TestPoint_Pad_D1.5mm', lcsc='', jlc=False, side='F',
          pins={'1': 'RESET'}, note='Short to GND = reset'),
     dict(ref='TP4', sym='Connector:TestPoint', value='VB', fp='TestPoint:TestPoint_Pad_D1.5mm', lcsc='', jlc=False, side='B',
          pins={'1': 'VB'}, note='Measure backup voltage'),

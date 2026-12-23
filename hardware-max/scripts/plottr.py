@@ -17,5 +17,5 @@ for t in b.GetTracks():
     ax.plot([f(t.GetStart().x),f(t.GetEnd().x)],[f(t.GetStart().y),f(t.GetEnd().y)],ls,color=cols[n],lw=3 if ls=='-' else 1.5)
 for n,c in cols.items():
     if n!='GND': ax.plot([],[],color=c,label=n)
-ax.legend(fontsize=7,loc='center'); ax.set_xlim(0,25.7); ax.set_ylim(36,0); ax.set_aspect('equal'); ax.grid(alpha=.3)
+ax.legend(fontsize=7,loc='center left',bbox_to_anchor=(1,.5)); ax.set_xlim(0,25.7); ax.set_ylim(31,0); ax.set_aspect('equal'); ax.grid(alpha=.3)
 plt.savefig(sys.argv[2],dpi=70,bbox_inches='tight')

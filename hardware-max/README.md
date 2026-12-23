@@ -2,7 +2,7 @@
 
 Successor of the NEO Breakout r0.1 (`../hardware`), built around the u-blox **MAX** form factor
 (9.7 × 10.1 mm LCC): **MAX-M10S** (same module as the OpenBikeSensor Pro, can be assembled by JLCPCB,
-LCSC C4153167) or **MAX-F10S** (L1/L5, identical pinout). Same board outline, mounting holes and header
+LCSC C4153167) or **MAX-F10S** (L1/L5, identical pinout). Same width, header position and upper mounting hole
 position as the GY-NEO6MV2 / NEO Breakout r0.1.
 
 **Status: designed and autorouted, DRC clean – not yet built or tested.** Order a small batch first.
@@ -19,8 +19,10 @@ position as the GY-NEO6MV2 / NEO Breakout r0.1.
 | Header like GY-NEO6MV2 | J1 = **VIN · RX · TX · GND**. VB is no longer on the header. |
 | New backup supply | See [Backup supply](#backup-supply-v_bckp). Supercap is charged from VIN; external battery J2 and supercap share a second LDO; coin cell has its own diode. Nothing but the supercap is ever charged. |
 | Remove CR1220 holder | Removed. |
-| Rotate CR2032 holder 180° | Done (Keystone 3034 footprint with a 10 mm centre pad). **No through-hole joints anywhere near the cell**: both sides of the holder are free, the THT parts are only in the top header row and the bottom row. No tracks or vias under the cell (keep-out on the bottom layer). |
-| Antenna supply on/off | L1 (47 nH) and R5 are always assembled. **JP1 "ANT"** (bridged by default) switches VCC_RF to the antenna: leave it for active antennas and the usual DC-open passive patches, cut it for passive antennas with a DC short. |
+| Rotate CR2032 holder 180° | Done (Keystone 3034 footprint with a 10 mm centre pad). **No through-hole joints anywhere near the cell**: both sides of the holder are free, the THT parts are only in the top header row and the bottom row. No tracks and no signal vias under the cell (only tented GND vias; the underside of the cell is GND). |
+| Antenna supply on/off | L1 (47 nH) and R5 are always assembled. **JP1 "ANT"** (bridged by default) switches VCC_RF to the antenna: leave it for active antennas and the usual DC-open passive patches, cut it for passive antennas with a DC short. JP1 is in the DC supply path (behind R5/C6/L1), not in the RF path. |
+| RF path | RF_IN → U.FL is a straight 0.8 mm line, 4 mm long pad to pad. L1 sits at a right angle with its pad on the line (no stub), GND vias on both sides. |
+| Board length | 31 mm instead of 36 mm (width unchanged at 25.7 mm). Limited by the coin-cell holder (23.2 mm) between the two pin rows. The lower mounting hole moves with the edge: centres at (2.5, 2.5) and (23.2, 28.5) mm from the top left corner. |
 | Fix LED | Unchanged circuit (2N7002, TIMEPULSE is shared with SAFEBOOT_N), now fed from VIN through JP2 "LED". |
 
 ## Pinout
@@ -39,7 +41,10 @@ Bottom row (optional, hand-soldered):
 | J2 "BAT" | + , GND | External backup battery 2.2–6 V (OBS battery, 2–4 NiMH, …). Never charged. |
 | J3 "SCAP" | + , GND, GND | Supercap, 5.5 V type, e.g. 0.33 F. Pin 1 = +, minus on pin 2 (2.54 mm pitch) or pin 3 (5.08 mm pitch). Charged from VIN through D5 + 100 Ω. |
 
-Test pads on the back: RST (short to GND = reset), SB (SAFEBOOT_N), VB (V_BCKP), GND.
+Test pads: RST (short to GND = reset) on the front next to the module; SB (SAFEBOOT_N), VB (V_BCKP) and GND on the back.
+
+`LNA_EN` (pin 13) is not used: it follows the receiver state (high while running, low in standby), its polarity is fixed
+and it also controls the internal LNA, so it cannot switch the antenna supply off while the receiver is running.
 
 Default baud rate: 38400 (MAX-M10S and MAX-F10S).
 
@@ -96,4 +101,4 @@ python3 scripts/fab.py                             # Gerber / BOM / CPL
 - **U1 rotation in the JLC preview** (CPL says 270°; JLC's MAX model may use a different zero orientation).
 - **Supercap pin pitch** of the part you want to use (J3 offers 2.54 and 5.08 mm).
 - Fit of the rotated CR2032 holder in the OBS housing.
-- Autorouted: worth a look at the VB_LDO and SCAP routes (long, but DC only).
+- Solder the coin-cell holder **before** the pin header: its upper tab is 1.2 mm from the header joints.
