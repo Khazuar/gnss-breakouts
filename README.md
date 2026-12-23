@@ -1,117 +1,38 @@
-# NEO Breakout
+# GNSS Breakouts
 
-A drop-in replacement for the GY-NEO6MV2 GPS board, built around genuine u-blox NEO modules. It was designed for the [OpenBikeSensor](https://www.openbikesensor.org/) Classic, but works anywhere a 3.3 V UART GNSS breakout is needed.
+Small breakout boards for genuine u-blox GNSS modules, with a proper backup supply for fast hot and warm starts. Designed for the [OpenBikeSensor](https://www.openbikesensor.org/) Classic, but usable wherever a UART GNSS breakout is needed. Both boards share the width and header position of the common GY-NEO6MV2 board.
 
-**Status: r0.1 – 2 boards built and working with a NEO-F10N.** See [Known issues](#known-issues) and the [r0.2 issues](../../issues?q=label%3Ar0.2) before ordering.
-
-| Built r0.1 (NEO-F10N, patch antenna) | Back with CR2032 holder |
-| --- | --- |
-| ![Built board, top](docs/images/photo-front.jpg) | ![Built board, back](docs/images/photo-back.jpg) |
-| ![Top](docs/images/board-front.png) | ![Bottom](docs/images/board-back.png) |
-
-## Features
-
-- **Same footprint as the GY-NEO6MV2** (25.7 × 36 mm, header 3V3 · RX · TX · GND, plus VB).
-- **One footprint, several modules:** NEO-6M, NEO-M8N, NEO-M9N, NEO-F10N (u-blox NEO form factor, 12.2 × 16 mm LCC). Hand-solder pads with extended length.
-- **NEO-F10N:** dual-band L1/L5 (GPS, Galileo, BeiDou, QZSS, NavIC), metre-level accuracy in urban areas.
-- **Backup supply (V_BCKP)** for hot/warm starts, diode-ORed from:
-  - the 3V3 pin,
-  - the VB pin through an on-board LDO (3–5.5 V, e.g. the OBS battery),
-  - a coin cell on the back (CR2032 or CR1220 holder),
-  - an external cell or supercap on J2.
-- **Antenna:** U.FL connector. Passive antennas work as-is; active antennas need L1 (see below).
-- **Fix LED** driven from TIMEPULSE (can be disabled).
-- **M2 mounting holes**, JLCPCB tooling holes.
-
-## Pinout
-
-| Pin | Name | Description |
+| | [NEO Breakout](neo) | [MAX Breakout](max) |
 | --- | --- | --- |
-| 1 | 3V3 | Module supply, **3.3 V only** (no regulator in r0.1!) |
-| 2 | RX | UART input to the module (3.3 V logic) |
-| 3 | TX | UART output from the module |
-| 4 | GND | Ground |
-| 5 | VB | Optional backup supply, 3–5.5 V (LDO → V_BCKP) |
+| | [![NEO Breakout](neo/docs/images/board-front.png)](neo) | [![MAX Breakout](max/docs/images/board-front.png)](max) |
+| **Status** | r0.1, built and working | r0.2, **not yet built or tested** |
+| **Modules** | NEO-6M, NEO-M8N, NEO-M9N, NEO-F10N | MAX-M10S, MAX-F10S |
+| **Supply** | 3.3 V only | 3.3–6 V (regulator on board) |
+| **Header** | 3V3 · RX · TX · GND · VB | VIN · RX · TX · GND |
+| **Backup** | coin cell, supercap, VB pin | coin cell, supercap, external battery |
+| **Size** | 25.7 × 36 mm | 25.7 × 31 mm |
+| **JLCPCB assembly** | with or without module | complete, including module |
 
-Default baud rate: NEO-6M/M8N 9600, NEO-M9N/F10N 38400.
+**Which one?** For now the NEO Breakout, because it is tested. It is also the one to pick if you want to solder the module yourself. The MAX Breakout is the successor, once the first boards have proven themselves.
 
-## Solder jumpers and options
+## Downloads
 
-| Ref | Label | Default | Purpose |
-| --- | --- | --- | --- |
-| JP1 | VUSB to GND | open | Close for NEO-6M / M8N (VDD_USB must be tied to GND when USB is unused). Leave **open** for NEO-F10N (pin reserved). For NEO-M9N, check the datasheet. |
-| JP2 | LED on | closed | Cut to disable the fix LED. |
-| JP3 | CR1220 select | open | No pads of its own: when using the CR1220 holder (BT2), bridge its tab pad to the neighbouring BT1 pad with solder. |
-| JP4 | CHG | open | Charges the backup cell from V_BCKP through 1.5 kΩ (~3.0 V). **Close only for rechargeable cells (ML2032/ML1220) or a supercap. Never with CR primary cells!** |
-| L1 | (Act Ant) | in JLC BOM | 47 nH RF inductor (Murata LQG18HN47NJ00D, LCSC C162553, JLC Extended part) feeds ~3.1 V from VCC_RF to the antenna. Needed for active antennas; harmless with the usual DC-open passive patch antennas. A passive antenna with a DC path to GND burns R5 (acts as a fuse). Deselect L1 at JLC if you only use passive antennas. |
-
-Test points on the back: RST (short to GND = reset), SB (SAFEBOOT), VBCKP, GND.
-
-### Backup options
-
-| Option | Lasts without power (approx.) | Notes |
-| --- | --- | --- |
-| CR2032 (JP4 open) | ~10 months | Recommended default. |
-| CR1220 (JP3 closed, JP4 open) | ~7 weeks | |
-| ML2032 (JP4 closed) | ~10 weeks | Only recharged while powered; not enough for occasional use without VB. |
-| Supercap 0.33 F on J2 (JP4 closed) | ~4 h | Fully charged after ~25 min; enough for a hot start after short stops. |
-| VB from the OBS battery | as long as the battery | Best option if a battery is present. |
-
-Runtimes assume ~30 µA backup current (not yet measured).
-
-## Ordering (JLCPCB)
-
-Download the fabrication files from the [latest release](../../releases/latest). They are built by CI ([`fab.yml`](.github/workflows/fab.yml)) from the KiCad files; every release has Gerber zip, BOM and CPL for two variants:
-
-| Variant | Assembled by JLC | Hand-soldered |
-| --- | --- | --- |
-| `standard` | passives, LED, LDO, diodes, U.FL, L1 | NEO module, pin header, coin-cell holder |
-| `with-module` | as standard + NEO module (U1) | pin header, coin-cell holder |
-
-Always use the three files of the **same** variant. Both variants are top-side only, so Economic PCBA works.
-
-Step by step:
-
-1. Upload `…_Gerber.zip`. Keep the defaults except:
-   - Surface finish: **LeadFree HASL** or **ENIG** (with leaded HASL, Economic PCBA can't be selected).
-   - Enable **PCB Assembly** (Economic, top side).
-   - Tooling holes: **Added by Customer**.
-2. On the next page upload `…_BOM.csv` and `…_CPL.csv`.
-3. **L1** (47 nH, antenna bias): only needed for **active** antennas. Deselect it if you only use passive patches. L1 is an Extended part (one-off fee per order); deselected, its pads still get paste and come out tinned – harmless, and handy if you fit it later.
-4. `with-module` only – **U1 has no LCSC number on purpose**, choose the module yourself: search for `NEO-` (the BOM comment is prefilled as search term) and filter by manufacturer **u-blox**. Supported: NEO-6M, NEO-M8N, NEO-M9N, NEO-F10N. Stock and prices vary a lot; modules out of stock can often be sourced by JLC ("global sourcing") at a higher price.
-5. **Check the placement preview**: orientation of Q1, D1, D2, U2 and especially **J4 (U.FL)** – the CPL contains a correction for JLC's U.FL model; if it still looks off, move/rotate it in the preview so the connector sits on its three pads (signal pad towards U1).
-
-Hand-soldered parts:
-
-| Part | Example | Notes |
-| --- | --- | --- |
-| Pin header | 1×4 or 1×5, 2.54 mm, right angle | |
-| CR2032 holder (BT1) | Keystone 3034 | Generic nickel-plated SMD clips (23 × 15 mm) also fit; tin the tabs first. |
-| CR1220 holder (BT2) | Keystone 3000 | Uses the same area as BT1 – fit **one** of them. |
-
-## Firmware
-
-The OBS firmware detects the u-blox module at runtime since [PR #392](https://github.com/openbikesensor/OpenBikeSensorFirmware/pull/392) (firmware v0.23 line): NEO-6M, M8N, M9N and F10N work with the same build. Older firmware releases only support the NEO-6M/M8N (legacy UBX-CFG messages; the NEO-F10N only supports CFG-VALSET).
-
-## Known issues
-
-- **No regulator on 3V3:** 5 V on the 3V3 pin exceeds the module's absolute maximum (also on V_BCKP via D1). Planned for r0.2.
-- TIMEPULSE of the NEO-F10N shares its pin with SAFEBOOT_N; boot behaviour with the LED circuit still to be confirmed over more boards.
-- Backup current of the NEO-F10N not yet measured.
+Fabrication files (Gerber zip, BOM, CPL) are attached to the [releases](../../releases). Each board has its own releases: `neo-r*` and `max-r*` (the first NEO release is tagged just `r0.1`). How to order is described in the README of each board.
 
 ## Repository layout
 
 ```
-hardware/          KiCad 7 project (schematic, PCB, footprint library)
-hardware/scripts/  Python generators (design.py is the single source of truth)
-docs/              Schematic PDF, 1:1 paper test, bottom view, images
-.github/workflows/  CI: builds the JLC files (artifact per push, release asset per tag r*)
+neo/    NEO Breakout: KiCad 7 project, scripts/, docs/, README
+max/    MAX Breakout: KiCad 7 project, scripts/, docs/, README
+.github/workflows/    CI: builds the JLCPCB files for both boards
 ```
 
-The schematic and board are generated by scripts (`scripts/gen_sch.py`, `scripts/gen_pcb.py`, routing with Freerouting via `scripts/route.sh`). Fab outputs: `python3 hardware/scripts/fab.py` (writes `fab/`, not committed – CI builds them for each push and release). You can also edit the KiCad files directly; the scripts are not required.
+## Firmware
+
+The OBS firmware detects the u-blox module at runtime since [PR #392](https://github.com/openbikesensor/OpenBikeSensorFirmware/pull/392).
 
 ## License
 
 Hardware design files are licensed under the [CERN Open Hardware Licence Version 2 – Strongly Reciprocal](LICENSE) (CERN-OHL-S-2.0).
 
-This is an independent project and not an official OpenBikeSensor product. u-blox and NEO are trademarks of u-blox AG.
+This is an independent project, not affiliated with u-blox AG or the OpenBikeSensor project. u-blox, NEO and MAX are used only to name the compatible modules; trademarks belong to their owners.

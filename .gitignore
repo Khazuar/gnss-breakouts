@@ -3,24 +3,23 @@ __pycache__/
 *-backups/
 fp-info-cache
 *.bak
-hardware/*.net
-hardware/*.dsn
-hardware/*.ses
-hardware/stitch.json
-hardware/NEO_Breakout_placed.*
-hardware/render/
-hardware/drc*.rpt
+
+# intermediate files of the board scripts
+/neo/*.net
+/neo/*.dsn
+/neo/*.ses
+/neo/*.rpt
+/neo/stitch.json
+/neo/*_placed.*
+/neo/render/
+/max/*.net
+/max/*.dsn
+/max/*.ses
+/max/*.rpt
+/max/stitch.json
+/max/*_placed.*
+/max/render/
+/max/logs/
 
 # fab outputs are built by CI (see .github/workflows/fab.yml)
-fab/
-
-# MAX Breakout (hardware-max)
-hardware-max/*.net
-hardware-max/*.dsn
-hardware-max/*.ses
-hardware-max/stitch.json
-hardware-max/MAX_Breakout_placed.*
-hardware-max/render/
-hardware-max/drc*.rpt
-hardware-max/logs/
-fab-max/
+/fab/

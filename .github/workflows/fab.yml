@@ -1,13 +1,13 @@
 name: Fabrication outputs
 
-# Builds the JLCPCB files (Gerber zip, BOM, CPL) for both variants.
-# - every push / pull request: available as workflow artifact (login required)
-# - tag r*: attached to a GitHub release (public download)
+# Builds the JLCPCB files (Gerber zip, BOM, CPL).
+# - every push / pull request: both boards, as workflow artifact (login required)
+# - tag neo-r* / max-r*: only that board, attached to a GitHub release (public download)
 
 on:
   push:
     branches: [main]
-    tags: ['r*']
+    tags: ['neo-r*', 'max-r*']
   pull_request:
   workflow_dispatch:
 
@@ -35,15 +35,15 @@ jobs:
 
       - name: Build fab outputs
         run: |
-          python3 hardware/scripts/fab.py
-          python3 hardware-max/scripts/fab.py
-
-      - name: Name files after the revision
-        run: |
-          rev="${GITHUB_REF_NAME}"
-          case "$GITHUB_REF" in refs/tags/*) ;; *) rev="$(echo "$GITHUB_SHA" | cut -c1-7)";; esac
+          case "$GITHUB_REF" in
+            refs/tags/neo-*) boards=neo; rev="${GITHUB_REF_NAME#neo-}" ;;
+            refs/tags/max-*) boards=max; rev="${GITHUB_REF_NAME#max-}" ;;
+            *) boards="neo max"; rev="$(echo "$GITHUB_SHA" | cut -c1-7)" ;;
+          esac
+          for b in $boards; do python3 "$b/scripts/fab.py"; done
+          # put the revision into the file names
           mkdir -p out
-          for f in fab/*/* fab-max/*/*; do
+          find fab -type f | while read -r f; do
             cp "$f" "out/$(basename "$f" | sed -E "s/^(NEO|MAX)_Breakout_/\\1_Breakout_${rev}_/")"
           done
           ls -l out
@@ -51,7 +51,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: neo-breakout-fab
+          name: breakouts-fab
           path: out/*
 
       - name: Release
