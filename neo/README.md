@@ -2,7 +2,7 @@
 
 A drop-in replacement for the GY-NEO6MV2 GPS board, built around genuine u-blox NEO modules. It was designed for the [OpenBikeSensor](https://www.openbikesensor.org/) Classic, but works anywhere a 3.3 V UART GNSS breakout is needed.
 
-**Status: r0.1 – 2 boards built and working with a NEO-F10N.** See [Known issues](#known-issues) before ordering. No further NEO revision is currently planned: the r0.2 improvements (regulator, reworked backup supply, …) went into the [MAX Breakout](../max).
+**Status: r0.1 – 5 boards built and working with a NEO-F10N.** See [Known issues](#known-issues) before ordering. No further NEO revision is currently planned: the r0.2 improvements (regulator, reworked backup supply, …) went into the [MAX Breakout](../max).
 
 | Built r0.1 (NEO-F10N, patch antenna) | Back with CR2032 holder |
 | --- | --- |
