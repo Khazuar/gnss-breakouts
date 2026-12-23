@@ -51,14 +51,18 @@ Default baud rate: 38400 (MAX-M10S and MAX-F10S).
 ## Backup supply (V_BCKP)
 
 ```
-VIN ──D5──R2 100R──┬── SCAP (J3)
-                   │
-SCAP ─┐            │
-       D4 ── U3 (XC6206, 3.3 V) ──┐
-VBAT ─┘  (J2)                      D1 ──┬── V_BCKP
-3V3 ───────────────────────────────┘    │
-CR2032 (BT1) ──────────────────── D2 ───┘
+VIN ───────D5───R2───┬── supercap (J3)
+                     │
+                     └──D4a───────┐
+                                  ├── U3 (3.3 V) ──D1a────┐
+battery (J2) ───────────D4b───────┘                       │
+3V3 ───────────────────────────────────────────────D1b────┼── V_BCKP
+                                                          │
+CR2032 (BT1) ──────────────────────────────────────D2─────┘
 ```
+
+Every diode conducts from left to right only. D4a/D4b and D1a/D1b are the two halves of a BAV70 each. The supercap is
+charged through D5 and R2 and feeds U3 only through D4a.
 
 All diodes are BAV70 (one part type, four times). While VIN is present, V_BCKP comes from 3V3; without
 VIN, from the supercap/battery through U3, and only when those are empty from the coin cell.

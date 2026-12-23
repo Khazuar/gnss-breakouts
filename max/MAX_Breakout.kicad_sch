@@ -7051,7 +7051,7 @@
     )
     (uuid "08c05819-a265-5cd7-8128-be4d18490423")
   )
-  (text "Backup supply V_BCKP (diode OR, nothing is ever charged except the supercap):\nVIN -> D5 -> R2 (100R) -> supercap on J3 (optional, 5.5 V type).\nSupercap / ext. battery J2 (2.2...6 V) -> D4 -> U3 (XC6206) -> D1b.\n3V3 -> D1a.   Coin cell BT1 -> D2 (own diode, no LDO, never charged)."
+  (text "Backup supply V_BCKP (diode OR, nothing is ever charged except the supercap):\nVIN -> D5 -> R2 (100R) -> supercap on J3 (optional, 5.5 V type).\nSupercap / ext. battery J2 (2.2...6 V) -> D4 -> U3 (XC6206) -> D1a.\n3V3 -> D1b.   Coin cell BT1 -> D2 (own diode, no LDO, never charged)."
     (at 137.16 15.24 0)
     (effects
       (font

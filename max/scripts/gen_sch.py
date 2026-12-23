@@ -36,8 +36,8 @@ TEXTS = [
      'J1 like GY-NEO6MV2: VIN RX TX GND. VIN 3.3...6 V -> U2 (XC6206, 3.3 V).', 1.6),
     ((137.16, 15.24), 'Backup supply V_BCKP (diode OR, nothing is ever charged except the supercap):\n'
      'VIN -> D5 -> R2 (100R) -> supercap on J3 (optional, 5.5 V type).\n'
-     'Supercap / ext. battery J2 (2.2...6 V) -> D4 -> U3 (XC6206) -> D1b.\n'
-     '3V3 -> D1a.   Coin cell BT1 -> D2 (own diode, no LDO, never charged).', 1.27),
+     'Supercap / ext. battery J2 (2.2...6 V) -> D4 -> U3 (XC6206) -> D1a.\n'
+     '3V3 -> D1b.   Coin cell BT1 -> D2 (own diode, no LDO, never charged).', 1.27),
     ((20.32, 165.1), 'Antenna: VCC_RF -> JP1 (ANT PWR, bridged) -> R5 (10R) -> L1 (47 nH bias-T) -> RF line.\n'
      'Cut JP1 for passive antennas with a DC short to GND.', 1.27),
     ((152.4, 165.1), 'Fix LED via MOSFET: TIMEPULSE is shared with SAFEBOOT_N\n'
