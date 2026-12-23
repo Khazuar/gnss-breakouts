@@ -5,7 +5,7 @@ Successor of the NEO Breakout r0.1 (`../hardware`), built around the u-blox **MA
 LCSC C4153167) or **MAX-F10S** (L1/L5, identical pinout). Same width, header position and upper mounting hole
 position as the GY-NEO6MV2 / NEO Breakout r0.1.
 
-**Status: designed and autorouted, DRC clean – not yet built or tested.** Order a small batch first.
+**Status: designed and routed, DRC clean – not yet built or tested.** Order a small batch first.
 
 | Top | Bottom |
 | --- | --- |
@@ -92,7 +92,7 @@ Extended parts: U.FL J4 (C88374), L1 (C162553) and, in `with-module`, the MAX-M1
 ```
 cd hardware-max
 python3 scripts/gen_sch.py                         # schematic from scripts/design.py
-FREEROUTING_JAR=/path/to/freerouting-1.9.0.jar scripts/route.sh   # place, autoroute, pour, DRC, render
+FREEROUTING_JAR=/path/to/freerouting-1.9.0.jar scripts/route.sh   # place + scripted routes, autoroute leftovers, pour, DRC, render
 python3 scripts/fab.py                             # Gerber / BOM / CPL
 ```
 

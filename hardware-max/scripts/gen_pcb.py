@@ -49,29 +49,31 @@ def load_fp(fpid):
 
 # ---------------------------------------------------------------- placement
 # (x, y, rotation_deg) in board-local mm; side from design.py
+# Parts are placed so that connected pads line up (straight tracks): e.g. U2/C1/D1 on 3V3,
+# D1/C5/U3 on VB_LDO, U3/C4/D4 on VBIN2, D5/R2/D4 on VCHG/SCAP, D1/C3/D2 on VB.
 PLACE = {
     'J1': (9.04, 2.54, 90),
     'U1': (UX, UY, 270),
     # main supply, top left
-    'C7': (5.7, 4.7, 180), 'U2': (5.6, 7.4, 90), 'C1': (9.3, 10.2, 0), 'C2': (13.0, 9.9, 180),
+    'C7': (5.7, 4.7, 180), 'U2': (5.6, 7.4, 90), 'C1': (9.3, 11.15, 0), 'C2': (13.0, 9.9, 180),
     # fix LED + RX resistor, between header and module
-    'JP2': (8.9, 6.5, 270), 'R4': (11.8, 6.6, 0), 'D3': (14.9, 6.6, 180), 'Q1': (18.6, 6.6, 180),
-    'R1': (22.35, 6.7, 270),
+    'JP2': (9.04, 6.5, 270), 'R4': (12.0, 6.6, 0), 'D3': (15.5, 6.6, 180), 'Q1': (19.8, 6.6, 180),
+    'R1': (UX + 2.2, 6.7, 270),
     # V_BCKP diode OR, left column
-    'D1': (4.2, 12.1, 180), 'C3': (4.2, 14.55, 0), 'D2': (4.2, 17.05, 180),
+    'D1': (4.4, 12.1, 180), 'C3': (4.235, 14.55, 0), 'D2': (4.4, 17.05, 180),
     # supercap charge
-    'D5': (3.25, 20.6, 0), 'R2': (6.92, 21.0, 0),
+    'D5': (3.25, 22.02, 0), 'R2': (6.92, 22.02, 0),
     # battery / supercap OR + backup LDO, centre column (above J2/J3)
-    'C5': (10.35, 14.9, 0), 'U3': (10.35, 17.8, 270), 'C4': (12.95, 20.5, 0), 'D4': (10.35, 23.2, 90),
+    'C5': (10.175, 13.05, 0), 'U3': (10.35, 15.72, 270), 'C4': (11.125, 18.39, 0), 'D4': (10.35, 21.08, 90),
     # antenna, directly below RF_IN / VCC_RF
     'J4': (UX - 3.3, 25.75, 270), 'L1': (UX - 2.51, 23.0, 180),
     'C6': (20.3, 25.1, 270), 'R5': (22.6, 25.36, 180), 'JP1': (22.75, 23.37, 0),
     # THT, bottom row (outside the coin-cell insertion path)
     'J3': (6.5, 29.6, 270), 'J2': (10.1, 29.6, 90),
     # test pads: RESET on the front next to pin 9, the others on the back beside the cell
-    'TP2': (13.2, 12.4, 0),
+    'TP2': (13.2, 11.9, 0),
     'BT1': (CX, CY, 270),
-    'TP1': (24.4, 24.3, 0), 'TP4': (1.6, 8.3, 0), 'TP5': (24.35, 9.5, 0),
+    'TP1': (24.4, 24.3, 0), 'TP4': (1.6, 6.6, 0), 'TP5': (24.35, 9.5, 0),
 }
 FP_OVERRIDE = {}
 
@@ -197,14 +199,14 @@ def build():
 
 
     text('VIN', 9.04, 4.6); text('RX', 11.58, 4.6); text('TX', 14.12, 4.6); text('GND', 16.66, 4.6)
-    text('LED', 14.9, 8.1)
+    text('LED', 15.5, 7.95)
     text('ANT', 25.0, 23.8, rot=90)
-    text('RST', 13.2, 14.2)
+    text('RST', 13.2, 13.65)
     text('SCAP', 3.6, 27.6); text('+', 6.5, 27.6)
     text('+', 10.1, 27.6); text('BAT', 12.5, 27.6)
     B = pcbnew.B_SilkS
     text('SB', 24.4, 25.9, B, mirror=True)
-    text('VB', 1.6, 6.7, B, mirror=True); text('GND', 24.3, 11.1, B, mirror=True)
+    text('VB', 1.6, 8.3, B, mirror=True); text('GND', 24.3, 11.1, B, mirror=True)
     text('MAX r0.2', 21.3, 3.9, B, mirror=True)
     text('CR2032', 18.6, 28.4, B, mirror=True)
     # no tracks/vias under the coin cell on the back (only its own pads)
@@ -237,24 +239,62 @@ def pad_xy(b, ref, num):
     raise KeyError(ref + num)
 
 def preroute(b, n):
+    """All signal tracks by hand; the autorouter only has to confirm that nothing is left open."""
+    p = lambda ref, num: pad_xy(b, ref, num)
+    def t(net, *pts, w=0.3, layer=pcbnew.F_Cu):
+        track(b, n[net], list(pts), w, layer)
     # RF: U1 pad 11 straight down into the U.FL centre pin. L1 sits at a right angle to the line, its pad on the line.
-    x11, y11 = pad_xy(b, 'U1', '11'); xj, yj = pad_xy(b, 'J4', '1')
-    track(b, n['RF_IN'], [(x11, y11 + 0.8), (x11, yj)], width=0.8)
+    x11, y11 = p('U1', '11')
+    t('RF_IN', (x11, y11 + 0.8), (x11, p('J4', '1')[1]), w=0.8)
+    for x, y in [(x11 - 1.45, 22.9), (x11 - 1.45, 24.2), (x11 + 1.3, 24.2), (x11 + 1.6, 27.8)]:  # GND fence
+        via(b, n['GND'], x, y)
+    # antenna supply: VCC_RF -> JP1 -> R5 -> C6/L1
+    x, y = p('U1', '14'); xj, yj = p('JP1', '1')
+    t('VCC_RF', (x, y), (x, 22.3), (x + (yj - 22.3), yj), (xj, yj))
+    t('VRF_SW', p('JP1', '2'), p('R5', '1'))
+    xl, yl = p('L1', '1'); xc, yc = p('C6', '1'); xr, yr = p('R5', '2')
+    t('ANT_BIAS', (xl, yl), (xc - 0.42, yc), (xc, yc), (xr - (yr - yc), yc), (xr, yr))
     # RX/TX: leave the header pads straight down, no copper between the solder joints
-    xh, yh = pad_xy(b, 'J1', '2'); xr, yr = pad_xy(b, 'R1', '1')
-    track(b, n['RX_IN'], [(xh, yh), (xh, 4.75), (xr - (yr - 4.75), 4.75), (xr, yr)])
-    xh, yh = pad_xy(b, 'J1', '3'); x2, y2 = pad_xy(b, 'U1', '2')
-    track(b, n['TXD'], [(xh, yh), (xh, 4.15), (x2 - 1.5, 4.15), (x2, 5.65), (x2, y2)])
-    # V_BCKP: between the LED row and the 3V3 line to a via outside the coin-cell area
-    x6, y6 = pad_xy(b, 'U1', '6')
-    track(b, n['VB'], [(x6, y6), (x6, 8.9), (x6 - 0.8, 8.1), (8.2, 8.1), (7.1, 7.0), (7.1, 6.6)]); via(b, n['VB'], 7.1, 6.6)
-    # 3V3: C2 -> V_IO/VCC, above the RESET pad
-    x7, y7 = pad_xy(b, 'U1', '7'); x8, y8 = pad_xy(b, 'U1', '8'); xc, yc = pad_xy(b, 'C2', '1')
-    track(b, n['3V3'], [(x7, y7), (x7, 9.0), (x7 - 0.4, 8.6), (xc + 1.3, 8.6), (xc, yc)]); track(b, n['3V3'], [(x8, y8), (x8, 8.6)])
-    # GND fence around the RF line and the U.FL
-    g = n['GND']
-    for x, y in [(x11 - 1.45, 22.9), (x11 - 1.45, 24.2), (x11 + 1.3, 24.2), (x11 + 1.6, 27.8)]:
-        via(b, g, x, y)
+    xh, yh = p('J1', '2'); xr, yr = p('R1', '1')
+    t('RX_IN', (xh, yh), (xh, 4.75), (xr - (yr - 4.75), 4.75), (xr, yr))
+    t('RXD_M', p('R1', '2'), p('U1', '3'))
+    xh, yh = p('J1', '3'); x2, y2 = p('U1', '2')
+    t('TXD', (xh, yh), (xh, 4.15), (x2 - 1.5, 4.15), (x2, 5.65), (x2, y2))
+    # fix LED
+    xq, yq = p('Q1', '1'); x4, y4 = p('U1', '4')
+    t('TIMEPULSE', (xq, yq), (x4, yq + (x4 - xq)), (x4, y4))
+    t('LED_K', p('Q1', '3'), p('D3', '1')); t('LED_A', p('D3', '2'), p('R4', '2'))
+    t('LED_PWR', (p('JP2', '2')[0], 6.85), (p('R4', '1')[0], 6.85))
+    # VIN: header -> JP2, C7, U2, and down the left edge to D5
+    x, y = p('J1', '1'); xc, yc = p('C7', '1'); xu, yu = p('U2', '3'); xd, yd = p('D5', '1')
+    t('VIN', (x, y), p('JP2', '1')); t('VIN', (x, yc), (xc, yc), (xu, yc + (xc - xu)), (xu, yu))
+    t('VIN', (xu, 5.75), (xd + 0.7, 5.75), (xd, 6.45), (xd, yd), p('D5', '2'))
+    # 3V3: straight from U2 to V_IO/VCC, branches down to C2 and to C1/D1
+    x2, y2 = p('U2', '2'); x7, y7 = p('U1', '7'); x8, y8 = p('U1', '8')
+    t('3V3', (x2, 8.6), (x7, 8.6), (x7, y7)); t('3V3', (x8, 8.6), (x8, y8))
+    t('3V3', (p('C2', '1')[0], 8.6), p('C2', '1'))
+    t('3V3', (x2, y2), (x2, p('C1', '1')[1])); t('3V3', p('D1', '2'), p('C1', '1'))
+    # V_BCKP: pocket between LED row and 3V3 line, then on the back to TP4 and down to D1/C3/D2
+    x6, y6 = p('U1', '6'); xd, yd = p('D1', '3')
+    t('VB', (x6, y6), (x6, 8.9), (x6 - 0.8, 8.1), (8.2, 8.1), (7.1, 7.0), (7.1, 6.6)); via(b, n['VB'], 7.1, 6.6)
+    t('VB', (7.1, 6.6), p('TP4', '1'), layer=pcbnew.B_Cu); via(b, n['VB'], xd, 6.6)
+    t('VB', (xd, 6.6), (xd, yd), p('C3', '1'), p('D2', '3'))
+    # RESET / SAFEBOOT test pads
+    x, y = p('U1', '9'); xt, yt = p('TP2', '1'); t('RESET', (x, 10.6), (xt + (yt - 10.6), 10.6), (xt, yt))
+    x, y = p('U1', '18'); xt, yt = p('TP1', '1')
+    t('SAFEBOOT', (x, y), (x, 22.7)); via(b, n['SAFEBOOT'], x, 22.7)
+    t('SAFEBOOT', (x, 22.7), (x, yt - (x - xt)), (xt, yt), layer=pcbnew.B_Cu)
+    # backup supply
+    t('VB_LDO', p('D1', '1'), p('C5', '1'), p('U3', '2'))
+    t('VBIN2', p('U3', '3'), p('D4', '3'))
+    t('VCHG', p('D5', '3'), p('R2', '1')); t('SCAP', p('R2', '2'), p('D4', '1'))
+    x, y = p('R2', '2'); xj, yj = p('J3', '1'); t('SCAP', (x, y), (x, yj - (x - xj)), (xj, yj))
+    x, y = p('D4', '2'); xj, yj = p('J2', '1'); t('VBAT', (x, y), (x, 26.0), (xj, 26.0 + (x - xj)), (xj, yj))
+    # coin cell: holder tab -> via -> between the pads of R2 -> D2
+    x, y = p('D2', '1'); x2, y2 = p('D2', '2'); xr = 6.92; yt = max(q.GetPosition().y for q in b.FindFootprintByReference('BT1').Pads() if q.GetNumber() == '1')
+    yt = pcbnew.ToMM(yt) - OY
+    t('VCOIN', (x2, y2), (x, y), (xr, y + (xr - x)), (xr, 26.0)); via(b, n['VCOIN'], xr, 26.0)
+    t('VCOIN', (xr, 26.0), (xr + (yt - 26.0), yt), (CX, yt), layer=pcbnew.B_Cu)
 
 def add_zone(b, net, layer, clearance=0.25):
     z = pcbnew.ZONE(b)
