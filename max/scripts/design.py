@@ -5,7 +5,7 @@ Used by both the schematic generator and the PCB generator, so they cannot disag
 Power concept (r0.2, first MAX revision):
   VIN (3.3-6 V) --U2 LDO--> 3V3 (VCC, V_IO)
   VIN --D5--R2--> SCAP (optional supercap on J3, charged from VIN)
-  SCAP, VBAT (J2: OBS battery, NiMH, ...) --D4--> VBIN2 --U3 LDO--> VB_LDO
+  SCAP, VBAT (J2 or J1 pin 5: OBS battery, NiMH, ...) --D4--> VBIN2 --U3 LDO--> VB_LDO
   3V3, VB_LDO --D1--> V_BCKP <--D2-- coin cell BT1 (own diode, never charged)
 """
 
@@ -19,10 +19,10 @@ COMPONENTS = [
                '8': '3V3', '9': 'RESET', '10': 'GND', '11': 'RF_IN', '12': 'GND', '13': NC,
                '14': 'VCC_RF', '15': NC, '16': NC, '17': NC, '18': 'SAFEBOOT'},
          note='VIO_SEL (15) open = 3.3 V I/O. MAX-F10S has the same pinout (swap the part when ordering).'),
-    # --- host connector: same order as GY-NEO6MV2 (VCC RX TX GND) ---
-    dict(ref='J1', sym='Connector_Generic:Conn_01x04', value='VIN RX TX GND',
-         fp='Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical', lcsc='', jlc=False, side='F',
-         pins={'1': 'VIN', '2': 'RX_IN', '3': 'TXD', '4': 'GND'}, note='Hand solder'),
+    # --- host connector: same order as GY-NEO6MV2 (VCC RX TX GND), BAT behind GND like VB on the NEO Breakout ---
+    dict(ref='J1', sym='Connector_Generic:Conn_01x05', value='VIN RX TX GND BAT',
+         fp='Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical', lcsc='', jlc=False, side='F',
+         pins={'1': 'VIN', '2': 'RX_IN', '3': 'TXD', '4': 'GND', '5': 'VBAT'}, note='Hand solder. Pin 5 (BAT) is optional and the same net as J2'),
     dict(ref='R1', sym='Device:R', value='1k', fp='Resistor_SMD:R_0603_1608Metric', lcsc='C21190', jlc=True, side='F',
          pins={'1': 'RX_IN', '2': 'RXD_M'}, note='Protects RX input (5 V adapters)'),
     # --- main supply ---

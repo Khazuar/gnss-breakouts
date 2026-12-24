@@ -16,7 +16,7 @@ position as the GY-NEO6MV2 / NEO Breakout r0.1.
 | r0.2 issue | Implementation |
 | --- | --- |
 | VCC input 3.3–5 V with LDO | `VIN` (3.3–6 V) → U2 XC6206P332MR → `3V3` (VCC + V_IO). At 3.3 V input the module gets ~3.2 V (still in range). No bypass jumper (a bridged jumper plus 5 V would kill the module). |
-| Header like GY-NEO6MV2 | J1 = **VIN · RX · TX · GND**. VB is no longer on the header. |
+| Header like GY-NEO6MV2 | J1 = **VIN · RX · TX · GND**, plus the optional pin 5 **BAT** in the same place as VB on the NEO Breakout. It is the same net as J2. |
 | New backup supply | See [Backup supply](#backup-supply-v_bckp). Supercap is charged from VIN; external battery J2 and supercap share a second LDO; coin cell has its own diode. Nothing but the supercap is ever charged. |
 | Remove CR1220 holder | Removed. |
 | Rotate CR2032 holder 180° | Done (Keystone 3034 footprint with a 10 mm centre pad). **No through-hole joints anywhere near the cell**: both sides of the holder are free, the THT parts are only in the top header row and the bottom row. No tracks and no signal vias under the cell (only tented GND vias; the underside of the cell is GND). |
@@ -34,12 +34,13 @@ position as the GY-NEO6MV2 / NEO Breakout r0.1.
 | 2 | RX | UART input to the module (3.3 V logic; 1 kΩ series resistor limits the current from 5 V adapters) |
 | 3 | TX | UART output from the module (3.3 V logic) |
 | 4 | GND | Ground |
+| 5 | BAT | Optional, same net as J2 "BAT" +: external backup battery 2.2–6 V. Leave it open if the host board has only four holes. Connect a battery to pin 5 **or** J2, never one to each. |
 
 Bottom row (optional, hand-soldered):
 
 | Ref | Pins | Use |
 | --- | --- | --- |
-| J2 "BAT" | + , GND | External backup battery 2.2–6 V (OBS battery, 2–4 NiMH, …). Never charged. |
+| J2 "BAT" | GND, + (+ is the square pad on the right) | External backup battery 2.2–6 V (OBS battery, 2–4 NiMH, …). Never charged. |
 | J3 "SCAP" | + , GND, GND | Supercap, 5.5 V type, e.g. 0.33 F. Pin 1 = +, minus on pin 2 (2.54 mm pitch) or pin 3 (5.08 mm pitch). Charged from VIN through D5 + 100 Ω. |
 
 Test pads: RST (short to GND = reset) on the front next to the module; SB (SAFEBOOT_N), VB (V_BCKP) and GND on the back.
@@ -56,7 +57,7 @@ VIN ───────D5───R2───┬── supercap (J3)
                      │
                      └──D4a───────┐
                                   ├── U3 (3.3 V) ──D1a────┐
-battery (J2) ───────────D4b───────┘                       │
+battery (J2/J1.5) ──────D4b───────┘                       │
 3V3 ───────────────────────────────────────────────D1b────┼── V_BCKP
                                                           │
 CR2032 (BT1) ──────────────────────────────────────D2─────┘
@@ -73,7 +74,7 @@ VIN, from the supercap/battery through U3, and only when those are empty from th
 | CR2032 | ~10 months | Own diode, no LDO in its path (keeps ~0.5 V more headroom and the LDO quiescent current away from the cell). |
 | Supercap 0.33 F, VIN 5 V | ~6 h | Charged to ~4.6 V in a few minutes (τ = 33 s). |
 | Supercap 0.33 F, VIN 3.3 V | ~1.5 h | Only charges to ~2.9 V. |
-| Battery on J2 | as long as the battery | Best option if a battery is present. |
+| Battery on J2 or J1 pin 5 | as long as the battery | Best option if a battery is present. |
 
 Runtimes assume ~30 µA backup current (MAX-F10S data sheet: 28 µA typ.; not measured yet).
 

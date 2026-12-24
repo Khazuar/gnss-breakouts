@@ -416,7 +416,7 @@
         )
       )
     )
-    (symbol "Connector_Generic:Conn_01x04"
+    (symbol "Connector_Generic:Conn_01x05"
       (pin_names
         (offset 1.016)
         hide
@@ -424,14 +424,14 @@
       (in_bom yes)
       (on_board yes)
       (property "Reference" "J"
-        (at 0 5.08 0)
+        (at 0 7.62 0)
         (effects
           (font
             (size 1.27 1.27)
           )
         )
       )
-      (property "Value" "Conn_01x04"
+      (property "Value" "Conn_01x05"
         (at 0 -7.62 0)
         (effects
           (font
@@ -466,7 +466,7 @@
           hide
         )
       )
-      (property "ki_description" "Generic connector, single row, 01x04, script generated (kicad-library-utils/schlib/autogen/connector/)"
+      (property "ki_description" "Generic connector, single row, 01x05, script generated (kicad-library-utils/schlib/autogen/connector/)"
         (at 0 0 0)
         (effects
           (font
@@ -484,7 +484,7 @@
           hide
         )
       )
-      (symbol "Conn_01x04_1_1"
+      (symbol "Conn_01x05_1_1"
         (rectangle
           (start -1.27 -4.953)
           (end 0 -5.207)
@@ -530,7 +530,18 @@
           )
         )
         (rectangle
-          (start -1.27 3.81)
+          (start -1.27 5.207)
+          (end 0 4.953)
+          (stroke
+            (width 0.1524)
+            (type default)
+          )
+          (fill
+            (type none)
+          )
+        )
+        (rectangle
+          (start -1.27 6.35)
           (end 1.27 -6.35)
           (stroke
             (width 0.254)
@@ -541,7 +552,7 @@
           )
         )
         (pin passive line
-          (at -5.08 2.54 0)
+          (at -5.08 5.08 0)
           (length 3.81)
           (name "Pin_1"
             (effects
@@ -559,7 +570,7 @@
           )
         )
         (pin passive line
-          (at -5.08 0 0)
+          (at -5.08 2.54 0)
           (length 3.81)
           (name "Pin_2"
             (effects
@@ -577,7 +588,7 @@
           )
         )
         (pin passive line
-          (at -5.08 -2.54 0)
+          (at -5.08 0 0)
           (length 3.81)
           (name "Pin_3"
             (effects
@@ -595,7 +606,7 @@
           )
         )
         (pin passive line
-          (at -5.08 -5.08 0)
+          (at -5.08 -2.54 0)
           (length 3.81)
           (name "Pin_4"
             (effects
@@ -605,6 +616,24 @@
             )
           )
           (number "4"
+            (effects
+              (font
+                (size 1.27 1.27)
+              )
+            )
+          )
+        )
+        (pin passive line
+          (at -5.08 -5.08 0)
+          (length 3.81)
+          (name "Pin_5"
+            (effects
+              (font
+                (size 1.27 1.27)
+              )
+            )
+          )
+          (number "5"
             (effects
               (font
                 (size 1.27 1.27)
@@ -3248,7 +3277,7 @@
     (uuid "1c573d59-aff6-5363-95a2-400a146bb424")
   )
   (symbol
-    (lib_id "Connector_Generic:Conn_01x04")
+    (lib_id "Connector_Generic:Conn_01x05")
     (at 30.48 60.96 0)
     (unit 1)
     (in_bom yes)
@@ -3256,14 +3285,14 @@
     (dnp no)
     (uuid "924695e0-461c-52ed-b0b9-4ad0ecbfaf0e")
     (property "Reference" "J1"
-      (at 30.48 55.88 0)
+      (at 30.48 53.34 0)
       (effects
         (font
           (size 1.27 1.27)
         )
       )
     )
-    (property "Value" "VIN RX TX GND"
+    (property "Value" "VIN RX TX GND BAT"
       (at 30.48 68.58 0)
       (effects
         (font
@@ -3271,7 +3300,7 @@
         )
       )
     )
-    (property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical"
+    (property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical"
       (at 30.48 60.96 0)
       (effects
         (font
@@ -3307,7 +3336,7 @@
         hide
       )
     )
-    (property "Hinweis" "Hand solder"
+    (property "Hinweis" "Hand solder. Pin 5 (BAT) is optional and the same net as J2"
       (at 30.48 60.96 0)
       (effects
         (font
@@ -3328,6 +3357,9 @@
     (pin "4"
       (uuid "f68a313a-feda-58ab-9686-4685cf010b84")
     )
+    (pin "5"
+      (uuid "dafddc4c-51e4-55d1-8896-595dde3994a9")
+    )
     (instances
       (project "MAX_Breakout"
         (path "/a9245319-a010-5a67-9b57-2fb98bb82c47"
@@ -3338,7 +3370,7 @@
     )
   )
   (label "VIN"
-    (at 25.4 58.42 180)
+    (at 25.4 55.88 180)
     (fields_autoplaced)
     (effects
       (font
@@ -3349,7 +3381,7 @@
     (uuid "7994202c-182b-5647-8952-cbdbba1edd20")
   )
   (label "RX_IN"
-    (at 25.4 60.96 180)
+    (at 25.4 58.42 180)
     (fields_autoplaced)
     (effects
       (font
@@ -3360,7 +3392,7 @@
     (uuid "532f061f-bdff-5f02-a219-77dc5baab3bd")
   )
   (label "TXD"
-    (at 25.4 63.5 180)
+    (at 25.4 60.96 180)
     (fields_autoplaced)
     (effects
       (font
@@ -3371,7 +3403,7 @@
     (uuid "904c7f7c-1c50-5931-add2-f0cf7729068a")
   )
   (label "GND"
-    (at 25.4 66.04 180)
+    (at 25.4 63.5 180)
     (fields_autoplaced)
     (effects
       (font
@@ -3380,6 +3412,17 @@
       (justify right bottom)
     )
     (uuid "1f6e2e3a-a3c5-5d31-b56c-2ad28c04b626")
+  )
+  (label "VBAT"
+    (at 25.4 66.04 180)
+    (fields_autoplaced)
+    (effects
+      (font
+        (size 1.27 1.27)
+      )
+      (justify right bottom)
+    )
+    (uuid "47b30098-ee50-5158-9a9e-e986a2e68250")
   )
   (symbol
     (lib_id "Device:R")
@@ -7041,7 +7084,7 @@
     )
     (uuid "272d7b11-17c0-5d44-b5fc-dfa0b9ce707d")
   )
-  (text "MAX Breakout  -  Rev 0.2 (first MAX revision)\nFits MAX-M10S and MAX-F10S (same pinout). VIO_SEL open = 3.3 V I/O.\nJ1 like GY-NEO6MV2: VIN RX TX GND. VIN 3.3...6 V -> U2 (XC6206, 3.3 V)."
+  (text "MAX Breakout  -  Rev 0.2 (first MAX revision)\nFits MAX-M10S and MAX-F10S (same pinout). VIO_SEL open = 3.3 V I/O.\nJ1 like GY-NEO6MV2: VIN RX TX GND, plus BAT (same net as J2). VIN 3.3...6 V -> U2 (XC6206, 3.3 V)."
     (at 20.32 15.24 0)
     (effects
       (font

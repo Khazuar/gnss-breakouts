@@ -58,7 +58,7 @@ PLACE = {
     'J4': (UX - 3.3, 24.9, 270), 'L1': (UX - 2.51, 22.15, 180),
     'C6': (UX, 24.6, 270), 'R5': (UX + 2.3, 24.86, 180), 'JP1': (UX + 2.45, 22.87, 0),
     # THT, bottom row (outside the coin-cell insertion path)
-    'J3': (6.5, 29.6, 270), 'J2': (10.1, 29.6, 90),
+    'J3': (6.5, 29.6, 270), 'J2': (12.65, 29.6, 270),
     # test pads: RESET on the front next to pin 9, the others on the back beside the cell
     'TP2': (11.7, 11.25, 0),
     'BT1': (CX, CY, 270),
@@ -188,15 +188,16 @@ def build():
 
 
     text('VIN', 9.04, 4.47); text('RX', 11.58, 4.47); text('TX', 14.12, 4.47); text('GND', 16.66, 4.47)
+    text('BAT', 19.2, 4.47)
     text('LED', 14.62, 7.95)
     text('ANT', 23.5, 22.9, rot=90)
     text('RST', 12.2, 13.3, rot=90)
     text('SCAP', 3.6, 27.6); text('+', 6.5, 27.6)
-    text('+', 10.1, 27.6); text('BAT', 12.5, 27.6)
+    text('BAT', 9.7, 27.6); text('+', 12.64, 27.6)
     B = pcbnew.B_SilkS
     text('SB', 24.4, 25.9, B, mirror=True)
     text('VB', 1.6, 8.3, B, mirror=True); text('GND', 24.3, 11.1, B, mirror=True)
-    text('MAX r0.2', 21.3, 3.9, B, mirror=True)
+    text('MAX r0.2', 21.5, 4.15, B, mirror=True)
     text('CR2032', 18.6, 28.4, B, mirror=True)
     # no tracks/vias under the coin cell on the back (only its own pads)
     import math
@@ -278,7 +279,12 @@ def preroute(b, n):
     t('VBIN2', p('U3', '3'), p('D4', '3'))
     t('VCHG', p('D5', '3'), p('R2', '1')); t('SCAP', p('R2', '2'), p('D4', '1'))
     x, y = p('R2', '2'); xj, yj = p('J3', '1'); t('SCAP', (x, y), (x, yj - (x - xj)), (xj, yj))
-    x, y = p('D4', '2'); xj, yj = p('J2', '1'); t('VBAT', (x, y), (x, 26.0), (xj, 26.0 + (x - xj)), (xj, yj))
+    x, y = p('D4', '2'); xj, yj = p('J2', '1'); t('VBAT', (x, y), (x, 26.9), (xj, 26.9 + abs(x - xj)), (xj, yj))
+    # header pin 5 (BAT) -> J2: front only, between the module and the right board edge, around the antenna part
+    # and into J2 from the right (away from the U.FL connector).
+    # The GND plane on the back stays uncut.
+    x, y = p('J1', '5'); xj, yj = p('J2', '1'); xr = 24.45
+    t('VBAT', (x, y), (xr - 2.4, y), (xr, y + 2.4), (xr, 24.0), (xr - (yj - 24.0), yj), (xj, yj))
     # coin cell: holder tab -> via -> between the pads of R2 -> D2
     x, y = p('D2', '1'); x2, y2 = p('D2', '2'); xr = 6.92; yt = max(q.GetPosition().y for q in b.FindFootprintByReference('BT1').Pads() if q.GetNumber() == '1')
     yt = pcbnew.ToMM(yt) - OY

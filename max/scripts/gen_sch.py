@@ -33,7 +33,7 @@ PLACE = {
 TEXTS = [
     ((20.32, 15.24), 'MAX Breakout  -  Rev 0.2 (first MAX revision)\n'
      'Fits MAX-M10S and MAX-F10S (same pinout). VIO_SEL open = 3.3 V I/O.\n'
-     'J1 like GY-NEO6MV2: VIN RX TX GND. VIN 3.3...6 V -> U2 (XC6206, 3.3 V).', 1.6),
+     'J1 like GY-NEO6MV2: VIN RX TX GND, plus BAT (same net as J2). VIN 3.3...6 V -> U2 (XC6206, 3.3 V).', 1.6),
     ((137.16, 15.24), 'Backup supply V_BCKP (diode OR, nothing is ever charged except the supercap):\n'
      'VIN -> D5 -> R2 (100R) -> supercap on J3 (optional, 5.5 V type).\n'
      'Supercap / ext. battery J2 (2.2...6 V) -> D4 -> U3 (XC6206) -> D1a.\n'
