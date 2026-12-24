@@ -13,6 +13,7 @@ A drop-in replacement for the GY-NEO6MV2 GPS board, built around genuine u-blox 
 
 - **Same footprint as the GY-NEO6MV2** (25.7 × 36 mm, header 3V3 · RX · TX · GND, plus VB).
 - **One footprint, several modules:** NEO-6M, NEO-M8N, NEO-M9N, NEO-F10N (u-blox NEO form factor, 12.2 × 16 mm LCC). Hand-solder pads with extended length.
+- **Only the NEO-F10N has been tested so far.** The others are expected to fit (same NEO form factor); see [Known issues](#known-issues) for the NEO-M9N.
 - **NEO-F10N:** dual-band L1/L5 (GPS, Galileo, BeiDou, QZSS, NavIC), metre-level accuracy in urban areas.
 - **Backup supply (V_BCKP)** for hot/warm starts, diode-ORed from:
   - the 3V3 pin,
@@ -20,6 +21,7 @@ A drop-in replacement for the GY-NEO6MV2 GPS board, built around genuine u-blox 
   - a coin cell on the back (CR2032 or CR1220 holder),
   - an external cell or supercap on J2.
 - **Antenna:** U.FL connector. Passive antennas work as-is; active antennas need L1 (see below).
+  With a NEO-F10N, a passive L1 patch and a cheap active L1 antenna also received L5/E5a/B2a, about 10–18 dB weaker than L1. For real dual-band use, take an L1/L5 antenna.
 - **Fix LED** driven from TIMEPULSE (can be disabled).
 - **M2 mounting holes**, JLCPCB tooling holes.
 
@@ -98,6 +100,7 @@ The OBS firmware detects the u-blox module at runtime since [PR #392](https://gi
 - **No regulator on 3V3:** 5 V on the 3V3 pin exceeds the module's absolute maximum (also on V_BCKP via D1). Fixed on the [MAX Breakout](../max).
 - TIMEPULSE of the NEO-F10N shares its pin with SAFEBOOT_N; boot behaviour with the LED circuit still to be confirmed over more boards.
 - Backup current of the NEO-F10N not yet measured.
+- **NEO-M9N not tested.** Before using it, check pins 2 (D_SEL), 7 (V_USB, see JP1) and 14 against its integration manual; they differ from the NEO-F10N.
 
 ## Rebuilding
 
