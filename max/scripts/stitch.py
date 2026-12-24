@@ -24,12 +24,12 @@ def dseg(px,py,ax,ay,bx,by):
     t=0 if L==0 else max(0,min(1,((px-ax)*dx+(py-ay)*dy)/L))
     return math.hypot(px-(ax+t*dx),py-(ay+t*dy))
 R=0.3; CL=0.3
-keep_out=[(13.0,10.8,22.9,20.3),(13.1,23.9,16.6,27.0),(0.4,0.4,4.6,4.6),(21.1,26.4,25.3,30.6)]  # module keepout on F.Cu, M2 screws
+keep_out=[(13.0,10.8,22.9,20.3),(13.1,23.9,16.6,27.0),(0.4,0.4,4.6,4.6),(21.1,26.4,25.3,30.6),(1.2,10.0,3.4,23.8)]  # module keepout on F.Cu, M2 screws, link text on the back
 W,H=25.7,31.0
 cands=[]
 y=1.0
 while y<H-0.9:
-    x=1.0
+    x=0.7
     while x<W-0.9:
         ok=math.hypot(x-12.85,y-16.2)>5.6 and all(math.hypot(x-vx,y-vy)>=1.0 for vx,vy in gv)
         for (ax,ay,bx,by) in keep_out:
@@ -43,7 +43,7 @@ while y<H-0.9:
                 m = 0.25 if gnd else CL
                 ok = not (ax-R-m<=x<=bx+R+m and ay-R-m<=y<=by+R+m)
         if ok: cands.append((round(x,2),round(y,2)))
-        x+=0.5
+        x=1.0 if x==0.7 else x+0.5
     y+=0.5
 # thin out: keep vias at least 2.5 mm apart
 sel=[]

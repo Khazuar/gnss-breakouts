@@ -30,7 +30,7 @@ position as the GY-NEO6MV2 / NEO Breakout r0.1.
 
 | J1 | Name | Description |
 | --- | --- | --- |
-| 1 | VIN | 3.3–6 V (LDO on board) |
+| 1 | VIN | 3.3–6 V (LDO on board). Below about 3.4 V the LDO no longer regulates and just passes the input on, minus a small drop. The module needs at least 2.7 V behind it (I/O supply). |
 | 2 | RX | UART input to the module (3.3 V logic; 1 kΩ series resistor limits the current from 5 V adapters) |
 | 3 | TX | UART output from the module (3.3 V logic) |
 | 4 | GND | Ground |

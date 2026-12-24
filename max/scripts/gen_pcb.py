@@ -110,7 +110,7 @@ def build():
             for pad in fp.Pads():  # hand-soldered / DNP parts: no solder paste from the stencil
                 ls = pad.GetLayerSet(); ls.RemoveLayer(pcbnew.F_Paste); ls.RemoveLayer(pcbnew.B_Paste); pad.SetLayerSet(ls)
             fp.SetAttributes(fp.GetAttributes() | pcbnew.FP_EXCLUDE_FROM_POS_FILES | pcbnew.FP_EXCLUDE_FROM_BOM)
-        if c['jlc'] or c['ref'].startswith('TP') or c['ref'].startswith('J'):
+        if c['jlc'] or c['ref'].startswith('TP') or c['ref'].startswith('J') or c['ref'] == 'BT1':
             fp.Reference().SetLayer(pcbnew.B_Fab if c['side'] == 'B' else pcbnew.F_Fab)
         fp.Reference().SetTextSize(VECTOR2I(MM(0.8), MM(0.8)))
         fp.Reference().SetTextThickness(MM(0.12))
@@ -178,9 +178,9 @@ def build():
         o.Append(MM(OX + x), MM(OY + y))
     b.Add(ko)
     # texts
-    def text(s, x, y, layer=pcbnew.F_SilkS, size=0.8, rot=0, mirror=False):
+    def text(s, x, y, layer=pcbnew.F_SilkS, size=0.8, rot=0, mirror=False, height=None):
         t = pcbnew.PCB_TEXT(b); t.SetText(s); t.SetPosition(P(x, y)); t.SetLayer(layer)
-        t.SetTextSize(VECTOR2I(MM(size), MM(size))); t.SetTextThickness(MM(size * 0.15))
+        t.SetTextSize(VECTOR2I(MM(size), MM(height or size))); t.SetTextThickness(MM((height or size) * 0.15))
         t.SetTextAngleDegrees(rot)
         if mirror:
             t.SetMirrored(True)
@@ -199,6 +199,10 @@ def build():
     text('VB', 1.6, 8.3, B, mirror=True); text('GND', 24.3, 11.1, B, mirror=True)
     text('MAX r0.2', 21.5, 4.15, B, mirror=True)
     text('CR2032', 18.6, 28.4, B, mirror=True)
+    text('VIN/BAT max 6V', 24.6, 17.7, B, rot=90, mirror=True)
+    # link to the documentation, beside the coin cell (stitch.py keeps vias out of this strip)
+    text('github.com/Khazuar', 1.55, 16.9, B, rot=90, mirror=True, height=1.0)
+    text('/gnss-breakouts', 2.75, 16.9, B, rot=90, mirror=True, height=1.0)
     # no tracks/vias under the coin cell on the back (only its own pads)
     import math
     kc = pcbnew.ZONE(b); kc.SetZoneName('COIN_CELL'); kc.SetIsRuleArea(True); kc.SetLayer(pcbnew.B_Cu)
