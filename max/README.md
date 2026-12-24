@@ -34,13 +34,13 @@ position as the GY-NEO6MV2 / NEO Breakout r0.1.
 | 2 | RX | UART input to the module (3.3 V logic; 1 kΩ series resistor limits the current from 5 V adapters) |
 | 3 | TX | UART output from the module (3.3 V logic) |
 | 4 | GND | Ground |
-| 5 | BAT | Optional, same net as J2 "BAT" +: external backup battery 2.2–6 V. Leave it open if the host board has only four holes. Connect a battery to pin 5 **or** J2, never one to each. |
+| 5 | BAT | Optional, same net as J2 "BAT" +: external backup battery 3–6 V. Leave it open if the host board has only four holes. Connect a battery to pin 5 **or** J2, never one to each. |
 
 Bottom row (optional, hand-soldered):
 
 | Ref | Pins | Use |
 | --- | --- | --- |
-| J2 "BAT" | GND, + (+ is the square pad on the right) | External backup battery 2.2–6 V (OBS battery, 2–4 NiMH, …). Never charged. |
+| J2 "BAT" | GND, + (+ is the square pad on the right) | External backup battery 3–6 V (OBS battery, 3–4 NiMH, …). Never charged. |
 | J3 "SCAP" | + , GND, GND | Supercap, 5.5 V type, e.g. 0.33 F. Pin 1 = +, minus on pin 2 (2.54 mm pitch) or pin 3 (5.08 mm pitch). Charged from VIN through D5 + 100 Ω. |
 
 Test pads: RST (short to GND = reset) on the front next to the module; SB (SAFEBOOT_N), VB (V_BCKP) and GND on the back.
@@ -74,7 +74,7 @@ VIN, from the supercap/battery through U3, and only when those are empty from th
 | CR2032 | ~10 months | Own diode, no LDO in its path (keeps ~0.5 V more headroom and the LDO quiescent current away from the cell). |
 | Supercap 0.33 F, VIN 5 V | ~6 h | Charged to ~4.6 V in a few minutes (τ = 33 s). |
 | Supercap 0.33 F, VIN 3.3 V | ~1.5 h | Only charges to ~2.9 V. |
-| Battery on J2 or J1 pin 5 | as long as the battery | Best option if a battery is present. |
+| Battery on J2 or J1 pin 5 | as long as the battery | Best option if a battery is present. Needs at least 3 V: D4 and D1 drop about 0.45 V each, and V_BCKP must stay above 1.65 V. |
 
 Runtimes assume ~30 µA backup current (MAX-F10S data sheet: 28 µA typ.; not measured yet).
 

@@ -45,7 +45,7 @@ COMPONENTS = [
     # --- external battery ---
     dict(ref='J2', sym='Connector_Generic:Conn_01x02', value='Ext. battery (optional)',
          fp='Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical', lcsc='', jlc=False, side='F',
-         pins={'1': 'VBAT', '2': 'GND'}, note='DNP. 2.2-6 V: OBS battery, 2-4 NiMH, ...'),
+         pins={'1': 'VBAT', '2': 'GND'}, note='DNP. 3-6 V: OBS battery, 3-4 NiMH, ...'),
     # --- backup LDO: supercap OR battery ---
     dict(ref='D4', sym='Diode:BAV70', value='BAV70', fp='Package_TO_SOT_SMD:SOT-23', lcsc='C68978', jlc=True, side='F',
          pins={'1': 'SCAP', '2': 'VBAT', '3': 'VBIN2'}, note='OR: supercap / battery -> backup LDO (no cross-charging)'),
