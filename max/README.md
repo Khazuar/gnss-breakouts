@@ -5,7 +5,7 @@ Successor of the [NEO Breakout r0.1](../neo), built around the u-blox **MAX** fo
 LCSC C4153167) or **MAX-F10S** (L1/L5, identical pinout). Same width, header position and upper mounting hole
 position as the GY-NEO6MV2 / NEO Breakout r0.1.
 
-**Status: designed and routed, DRC clean – not yet built or tested.** There is no release yet. Order a small batch first.
+**Status: designed and routed, DRC clean – not yet built or tested.** There is only a release candidate, [max-r0.2-rc1](../../../releases/tag/max-r0.2-rc1). Order a small batch first; test progress is tracked in [#14](../../../issues/14).
 
 | Top | Bottom |
 | --- | --- |
@@ -87,8 +87,8 @@ diode costs nothing extra (BAV70 is used anyway) and keeps the cell out of the L
 One variant: JLC assembles everything on the top side **including the MAX module**. Hand-soldered are only the
 pin headers and the coin-cell holder.
 
-- Files: `python3 max/scripts/fab.py` writes Gerber zip, BOM and CPL to `fab/max/`. CI builds the same files for every
-  push and attaches them to a release for tags `max-r*`.
+- Files: take Gerber zip, BOM and CPL from the [release candidate max-r0.2-rc1](../../../releases/tag/max-r0.2-rc1), all three from the same
+  release. CI builds them for tags `max-r*`; `python3 max/scripts/fab.py` writes the same files to `fab/max/`.
 - The BOM contains the **MAX-M10S** (C4153167). For a **MAX-F10S**, swap the part on the JLC BOM page (or let JLC source it).
 - Extended parts: MAX-M10S, U.FL J4 (C88374) and L1 (C162553). Everything else is Basic.
 - There is no variant without the module: the MAX form factor is hard to solder by hand. If you want one anyway,

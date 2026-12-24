@@ -5,7 +5,7 @@ Small breakout boards for genuine u-blox GNSS modules, with a proper backup supp
 | | [NEO Breakout](neo) | [MAX Breakout](max) |
 | --- | --- | --- |
 | | [![NEO Breakout](neo/docs/images/board-front.png)](neo) | [![MAX Breakout](max/docs/images/board-front.png)](max) |
-| **Status** | r0.1, built and working | r0.2, **not yet built or tested** |
+| **Status** | r0.1, built and working (r0.1a: new labels only) | r0.2-rc1, **not yet built or tested** |
 | **Modules** | NEO-6M, NEO-M8N, NEO-M9N, NEO-F10N | MAX-M10S, MAX-F10S |
 | **Supply** | 3.3 V only | 3.3–6 V (regulator on board) |
 | **Header** | 3V3 · RX · TX · GND · BAT | VIN · RX · TX · GND · BAT |
@@ -17,7 +17,7 @@ Small breakout boards for genuine u-blox GNSS modules, with a proper backup supp
 
 ## Downloads
 
-Fabrication files (Gerber zip, BOM, CPL) are attached to the [releases](../../releases). Each board has its own releases: `neo-r*` and `max-r*` (the first NEO release is tagged just `r0.1`). How to order is described in the README of each board.
+Fabrication files (Gerber zip, BOM, CPL) are attached to the [releases](../../releases). Each board has its own releases: `neo-r*` and `max-r*` (the first NEO release is tagged just `r0.1`). Tags ending in `-rc…` are untested release candidates. How to order is described in the README of each board.
 
 ## Repository layout
 
