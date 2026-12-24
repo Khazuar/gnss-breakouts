@@ -16,7 +16,7 @@ position as the GY-NEO6MV2 / NEO Breakout r0.1.
 | r0.2 issue | Implementation |
 | --- | --- |
 | VCC input 3.3–5 V with LDO | `VIN` (3.3–6 V) → U2 XC6206P332MR → `3V3` (VCC + V_IO). At 3.3 V input the module gets ~3.2 V (still in range). No bypass jumper (a bridged jumper plus 5 V would kill the module). |
-| Header like GY-NEO6MV2 | J1 = **VIN · RX · TX · GND**, plus the optional pin 5 **BAT** in the same place as VB on the NEO Breakout. It is the same net as J2. |
+| Header like GY-NEO6MV2 | J1 = **VIN · RX · TX · GND**, plus the optional pin 5 **BAT** in the same place as on the NEO Breakout (labelled VB on r0.1). It is the same net as J2. |
 | New backup supply | See [Backup supply](#backup-supply-v_bckp). Supercap is charged from VIN; external battery J2 and supercap share a second LDO; coin cell has its own diode. Nothing but the supercap is ever charged. |
 | Remove CR1220 holder | Removed. |
 | Rotate CR2032 holder 180° | Done (Keystone 3034 footprint with a 10 mm centre pad). **No through-hole joints anywhere near the cell**: both sides of the holder are free, the THT parts are only in the top header row and the bottom row. No tracks and no signal vias under the cell (only tented GND vias; the underside of the cell is GND). |

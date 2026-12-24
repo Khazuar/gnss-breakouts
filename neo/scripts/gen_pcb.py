@@ -10,7 +10,7 @@ from pcbnew import FromMM as MM, VECTOR2I
 from design import COMPONENTS
 
 FPDIR = '/usr/share/kicad/footprints'
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # neo/
 LOCAL = os.path.join(HERE, 'NEO_Breakout.pretty')
 OX, OY = 100.0, 100.0          # board origin offset in KiCad coordinates
 W, H = 25.7, 36.0              # board size like GY-NEO6MV2
@@ -209,29 +209,36 @@ def build():
     for x, y in [(8.2, 10.6), (17.5, 10.6), (17.5, 26.4), (8.2, 26.4)]:
         o.Append(MM(OX + x), MM(OY + y))
     b.Add(ko)
-    # texts
-    def text(s, x, y, layer=pcbnew.F_SilkS, size=0.8, rot=0, mirror=False):
-        t = pcbnew.PCB_TEXT(b); t.SetText(s); t.SetPosition(P(x, y)); t.SetLayer(layer)
-        t.SetTextSize(VECTOR2I(MM(size), MM(size))); t.SetTextThickness(MM(size * 0.15))
-        t.SetTextAngleDegrees(rot)
-        if mirror:
-            t.SetMirrored(True)
-        b.Add(t)
-    text('3V3', 9.04, 4.6, size=0.8); text('RX', 11.58, 4.6, size=0.8); text('TX', 14.12, 4.6, size=0.8)
-    text('GND', 16.66, 4.6, size=0.8); text('VB', 19.2, 4.6, size=0.8)
-    text('NEO Breakout r0.1', 12.85, 6.0, pcbnew.B_SilkS, 0.8, mirror=True)
-    text('VUSB', 2.55, 16.3, size=0.8)
-    text('to GND', 2.6, 19.9, size=0.8)
-    text('LED on', 6.0, 5.4, size=0.8); text('Fix', 1.3, 9.0, size=0.8, rot=90)
-    text('B+', 24.3, 15.5, size=0.8)
-    text('CHG', 24.1, 26.0, size=0.8)
-    B = pcbnew.B_SilkS
-    text('SB', 1.6, 9.5, B, 0.8, mirror=True); text('RST', 1.4, 22.6, B, 0.8, mirror=True)
-    text('GND', 5.4, 32.9, B, 0.8, mirror=True); text('VBCKP', 24.6, 27.4, B, 0.8, rot=90, mirror=True)
-    text('CR2032 or CR1220', 12.85, 31.9, B, 0.8, mirror=True)
-    text('VCC 3.3 V only!', 12.85, 33.3, B, 0.8, mirror=True)
-    text('CHG: ML / supercap only!', 12.85, 30.7, B, 0.8, mirror=True)
+    labels(b)
     return b, netobj
+
+def labels(b):
+    """All printed texts. Silkscreen only: `gen_pcb.py labels` applies them to the finished board without touching copper."""
+    for ref in ('BT1', 'BT2'):
+        b.FindFootprintByReference(ref).Reference().SetLayer(pcbnew.B_Fab)
+    for d in [d for d in b.GetDrawings() if d.GetClass() == 'PCB_TEXT']:
+        b.RemoveNative(d)
+    B = pcbnew.B_SilkS
+    def text(s, x, y, layer=pcbnew.F_SilkS, size=0.8, rot=0, height=None):
+        t = pcbnew.PCB_TEXT(b); t.SetText(s); t.SetPosition(P(x, y)); t.SetLayer(layer)
+        t.SetTextSize(VECTOR2I(MM(size), MM(height or size))); t.SetTextThickness(MM((height or size) * 0.15))
+        t.SetTextAngleDegrees(rot)
+        t.SetMirrored(layer == B)
+        b.Add(t)
+    text('3V3', 9.04, 4.6); text('RX', 11.58, 4.6); text('TX', 14.12, 4.6); text('GND', 16.66, 4.6); text('BAT', 19.2, 4.6)
+    text('VUSB', 2.55, 16.3); text('to GND', 2.6, 19.9)
+    text('LED on', 6.0, 5.4); text('Fix', 1.3, 9.0, rot=90)
+    text('CELL+', 23.75, 15.5)   # J2 is the coin-cell net without a regulator, not the same as BAT
+    text('CHG', 24.1, 26.0)
+    # back: nothing important under the CR2032 holder or its solder joints
+    text('NEO r0.1a', 21.4, 4.6, B)
+    text('CR2032/CR1220', 23.7, 10.6, B, rot=90)
+    text('SB', 1.6, 9.5, B); text('RST', 1.4, 22.6, B)
+    text('GND', 5.4, 32.9, B); text('VBCKP', 24.6, 27.4, B, rot=90)
+    text('github.com/Khazuar/gnss-breakouts', 12.85, 31.05, B, height=1.0)
+    text('CHG: ML/supercap only!', 14.35, 32.4, B)
+    text('3V3 max 3.6V', 14.4, 33.55, B)
+    text('BAT max 6V  CELL 3V', 14.4, 34.7, B)
 
 def track(b, net, pts, width=0.3, layer=pcbnew.F_Cu, locked=True):
     for a, c in zip(pts, pts[1:]):
@@ -422,3 +429,7 @@ if __name__ == '__main__':
         st = json.load(open(os.path.join(HERE, 'stitch.json'))) if os.path.exists(os.path.join(HERE, 'stitch.json')) else []
         finish(st)
 
+    elif stage == 'labels':
+        f = os.path.join(HERE, 'NEO_Breakout.kicad_pcb')
+        b = pcbnew.LoadBoard(f); labels(b); b.Save(f)
+        print('labels updated')

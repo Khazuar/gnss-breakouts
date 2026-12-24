@@ -8,8 +8,8 @@ Small breakout boards for genuine u-blox GNSS modules, with a proper backup supp
 | **Status** | r0.1, built and working | r0.2, **not yet built or tested** |
 | **Modules** | NEO-6M, NEO-M8N, NEO-M9N, NEO-F10N | MAX-M10S, MAX-F10S |
 | **Supply** | 3.3 V only | 3.3–6 V (regulator on board) |
-| **Header** | 3V3 · RX · TX · GND · VB | VIN · RX · TX · GND · BAT |
-| **Backup** | coin cell, supercap, VB pin | coin cell, supercap, external battery (BAT pin) |
+| **Header** | 3V3 · RX · TX · GND · BAT | VIN · RX · TX · GND · BAT |
+| **Backup** | coin cell, supercap, external battery (BAT pin) | coin cell, supercap, external battery (BAT pin) |
 | **Size** | 25.7 × 36 mm | 25.7 × 31 mm |
 | **JLCPCB assembly** | with or without module | complete, including module |
 

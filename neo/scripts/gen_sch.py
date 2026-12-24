@@ -35,10 +35,10 @@ PLACE = {
 TEXTS = [
     ((20.32, 25.4), 'NEO Breakout  -  Rev 0.1\n'
      'Fits NEO-6M, NEO-M8N and NEO-F10N (same footprint).\n'
-     'J1 like GY-NEO6MV2: 3V3 RX TX GND, plus pin 5 = V_BCKP input (3...5.5 V, optional).\n'
+     'J1 like GY-NEO6MV2: 3V3 RX TX GND, plus pin 5 BAT = backup supply (3...5.5 V, optional).\n'
      'VCC 3.3 V only! No regulator in VCC (u-blox: no resistors/inductors in VCC).', 1.6),
     ((152.4, 30.48), 'Backup supply V_BCKP (diode OR):\n'
-     'VCC -> D1a,  V_BCKP pin -> LDO U2 -> D1b,  battery (BT1/BT2/J2) -> D2.\n'
+     'VCC -> D1a,  BAT pin -> LDO U2 -> D1b,  battery (BT1/BT2/J2) -> D2.\n'
      'JP4 CHG closed: battery charges from V_BCKP via R2 (~3.0 V, <1 mA). BAV70: low leakage.\n'
      'Close JP4 ONLY with ML2032 / ML1220 or a supercap (>= 3.3 V). Never with CR cells!', 1.27),
     ((20.32, 120.65), 'Antenna: passive, directly at J4.\n'

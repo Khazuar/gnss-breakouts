@@ -2,7 +2,7 @@
 
 A drop-in replacement for the GY-NEO6MV2 GPS board, built around genuine u-blox NEO modules. It was designed for the [OpenBikeSensor](https://www.openbikesensor.org/) Classic, but works anywhere a 3.3 V UART GNSS breakout is needed.
 
-**Status: r0.1 – 5 boards built and working with a NEO-F10N.** See [Known issues](#known-issues) before ordering. No further NEO revision is currently planned: the r0.2 improvements (regulator, reworked backup supply, …) went into the [MAX Breakout](../max).
+**Status: r0.1 – 5 boards built and working with a NEO-F10N.** See [Known issues](#known-issues) before ordering. The files here are **r0.1a: only the printed labels changed** (see [Labels](#labels)); copper, drills, solder mask, paste and parts are identical to the tested r0.1. No new features are planned for the NEO board: the r0.2 improvements (regulator, reworked backup supply, …) went into the [MAX Breakout](../max).
 
 | Built r0.1 (NEO-F10N, patch antenna) | Back with CR2032 holder |
 | --- | --- |
@@ -11,13 +11,13 @@ A drop-in replacement for the GY-NEO6MV2 GPS board, built around genuine u-blox 
 
 ## Features
 
-- **Same footprint as the GY-NEO6MV2** (25.7 × 36 mm, header 3V3 · RX · TX · GND, plus VB).
+- **Same footprint as the GY-NEO6MV2** (25.7 × 36 mm, header 3V3 · RX · TX · GND, plus BAT).
 - **One footprint, several modules:** NEO-6M, NEO-M8N, NEO-M9N, NEO-F10N (u-blox NEO form factor, 12.2 × 16 mm LCC). Hand-solder pads with extended length.
 - **Only the NEO-F10N has been tested so far.** The others are expected to fit (same NEO form factor); see [Known issues](#known-issues) for the NEO-M9N.
 - **NEO-F10N:** dual-band L1/L5 (GPS, Galileo, BeiDou, QZSS, NavIC), metre-level accuracy in urban areas.
 - **Backup supply (V_BCKP)** for hot/warm starts, diode-ORed from:
   - the 3V3 pin,
-  - the VB pin through an on-board LDO (3–5.5 V, e.g. the OBS battery),
+  - the BAT pin through an on-board LDO (3–5.5 V, e.g. the OBS battery),
   - a coin cell on the back (CR2032 or CR1220 holder),
   - an external cell or supercap on J2.
 - **Antenna:** U.FL connector. Passive antennas work as-is; active antennas need L1 (see below).
@@ -33,7 +33,20 @@ A drop-in replacement for the GY-NEO6MV2 GPS board, built around genuine u-blox 
 | 2 | RX | UART input to the module (3.3 V logic) |
 | 3 | TX | UART output from the module |
 | 4 | GND | Ground |
-| 5 | VB | Optional backup supply, 3–5.5 V (LDO → V_BCKP) |
+| 5 | BAT (r0.1: VB) | Optional backup supply, 3–5.5 V, absolute maximum 6 V (LDO → V_BCKP) |
+
+J2 **CELL+** (r0.1: B+) is **not** the same as BAT: it goes to V_BCKP without a regulator. Connect only a 3 V cell or, with JP4 closed, a supercap – never the OBS battery.
+
+### Labels
+
+| r0.1 | r0.1a | Why |
+| --- | --- | --- |
+| VB (pin 5) | BAT | Same name and position as on the [MAX Breakout](../max), where VB is the V_BCKP test pad |
+| B+ (J2) | CELL+ | Avoids confusion with BAT; no regulator behind it |
+| VCC 3.3 V only! | 3V3 max 3.6V, BAT max 6V, CELL 3V | Uses the names printed at the pins |
+| – | github.com/Khazuar/gnss-breakouts | Link to this documentation |
+
+Pin 1 keeps the name 3V3 (VIN on the MAX Breakout), because there is no regulator behind it.
 
 Default baud rate: NEO-6M/M8N 9600, NEO-M9N/F10N 38400.
 
@@ -55,15 +68,15 @@ Test points on the back: RST (short to GND = reset), SB (SAFEBOOT), VBCKP, GND.
 | --- | --- | --- |
 | CR2032 (JP4 open) | ~10 months | Recommended default. |
 | CR1220 (JP3 closed, JP4 open) | ~7 weeks | |
-| ML2032 (JP4 closed) | ~10 weeks | Only recharged while powered; not enough for occasional use without VB. |
+| ML2032 (JP4 closed) | ~10 weeks | Only recharged while powered; not enough for occasional use without BAT. |
 | Supercap 0.33 F on J2 (JP4 closed) | ~4 h | Fully charged after ~25 min; enough for a hot start after short stops. |
-| VB from the OBS battery | as long as the battery | Best option if a battery is present. |
+| BAT from the OBS battery | as long as the battery | Best option if a battery is present. |
 
 Runtimes assume ~30 µA backup current (not yet measured).
 
 ## Ordering (JLCPCB)
 
-Download the fabrication files from the [release r0.1](../../../releases/tag/r0.1). They are built by CI ([`fab.yml`](../.github/workflows/fab.yml)) from the KiCad files; every release has Gerber zip, BOM and CPL for two variants:
+Download the fabrication files from the [release neo-r0.1a](../../../releases/tag/neo-r0.1a). ([r0.1](../../../releases/tag/r0.1) is the same board with the old labels.) They are built by CI ([`fab.yml`](../.github/workflows/fab.yml)) from the KiCad files; every release has Gerber zip, BOM and CPL for two variants:
 
 | Variant | Assembled by JLC | Hand-soldered |
 | --- | --- | --- |

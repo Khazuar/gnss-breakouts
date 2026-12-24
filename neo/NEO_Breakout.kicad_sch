@@ -3167,7 +3167,7 @@
         hide
       )
     )
-    (property "BOM" "NEO module - choose in JLC catalog: NEO-F10N C21709333 / NEO-M9N C5119087 / NEO-M8N C6330769"
+    (property "BOM" "NEO-"
       (at 110.49 97.79 0)
       (effects
         (font
@@ -3467,7 +3467,7 @@
         )
       )
     )
-    (property "Value" "3V3 RX TX GND VBAK"
+    (property "Value" "3V3 RX TX GND BAT"
       (at 30.48 68.58 0)
       (effects
         (font
@@ -5525,7 +5525,7 @@
         hide
       )
     )
-    (property "Hinweis" "DNP. Active antenna: hand-solder 47 nH RF inductor, e.g. Murata LQG18HN47NJ00D"
+    (property "Hinweis" "Antenna bias feed (VCC_RF). Fit for active antennas; harmless with DC-open passive patches"
       (at 78.74 128.27 0)
       (effects
         (font
@@ -5534,7 +5534,7 @@
         hide
       )
     )
-    (property "BOM" "47nH Murata LQG18HN47NJ00D (active antenna only)"
+    (property "BOM" "47nH Murata LQG18HN47NJ00D - bias feed for ACTIVE antennas (deselect for passive-only use)"
       (at 78.74 128.27 0)
       (effects
         (font
@@ -6935,7 +6935,7 @@
     )
     (uuid "a2a78dcf-cb9d-5915-a8aa-d2d21305df66")
   )
-  (text "NEO Breakout  -  Rev 0.1\nFits NEO-6M, NEO-M8N and NEO-F10N (same footprint).\nJ1 like GY-NEO6MV2: 3V3 RX TX GND, plus pin 5 = V_BCKP input (3...5.5 V, optional).\nVCC 3.3 V only! No regulator in VCC (u-blox: no resistors/inductors in VCC)."
+  (text "NEO Breakout  -  Rev 0.1\nFits NEO-6M, NEO-M8N and NEO-F10N (same footprint).\nJ1 like GY-NEO6MV2: 3V3 RX TX GND, plus pin 5 BAT = backup supply (3...5.5 V, optional).\nVCC 3.3 V only! No regulator in VCC (u-blox: no resistors/inductors in VCC)."
     (at 20.32 25.4 0)
     (effects
       (font
@@ -6945,7 +6945,7 @@
     )
     (uuid "a47a02f2-e3d6-589e-9da9-f2ff3cd46127")
   )
-  (text "Backup supply V_BCKP (diode OR):\nVCC -> D1a,  V_BCKP pin -> LDO U2 -> D1b,  battery (BT1/BT2/J2) -> D2.\nJP4 CHG closed: battery charges from V_BCKP via R2 (~3.0 V, <1 mA). BAV70: low leakage.\nClose JP4 ONLY with ML2032 / ML1220 or a supercap (>= 3.3 V). Never with CR cells!"
+  (text "Backup supply V_BCKP (diode OR):\nVCC -> D1a,  BAT pin -> LDO U2 -> D1b,  battery (BT1/BT2/J2) -> D2.\nJP4 CHG closed: battery charges from V_BCKP via R2 (~3.0 V, <1 mA). BAV70: low leakage.\nClose JP4 ONLY with ML2032 / ML1220 or a supercap (>= 3.3 V). Never with CR cells!"
     (at 152.4 30.48 0)
     (effects
       (font

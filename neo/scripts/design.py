@@ -15,8 +15,8 @@ COMPONENTS = [
                '14': NC, '15': NC, '16': NC, '17': NC, '18': NC, '19': NC, '20': 'TXD',
                '21': 'RXD_M', '22': 'VB', '23': '3V3', '24': 'GND'},
          note='Hand solder'),
-    # --- host connector: same order as GY-NEO6MV2 (VCC RX TX GND) + V_BCKP input ---
-    dict(ref='J1', sym='Connector_Generic:Conn_01x05', value='3V3 RX TX GND VBAK',
+    # --- host connector: same order as GY-NEO6MV2 (VCC RX TX GND) + BAT (backup supply through U2) ---
+    dict(ref='J1', sym='Connector_Generic:Conn_01x05', value='3V3 RX TX GND BAT',
          fp='Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical', lcsc='', jlc=False, side='F',
          pins={'1': '3V3', '2': 'RX_IN', '3': 'TXD', '4': 'GND', '5': 'VBIN'}, note='Right-angle header, hand solder'),
     dict(ref='R1', sym='Device:R', value='1k', fp='Resistor_SMD:R_0603_1608Metric', lcsc='C21190', jlc=True, side='F',
